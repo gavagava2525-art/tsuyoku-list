@@ -17,6 +17,8 @@
     { v: "na",     label: "アメリカ本土・カナダ",   fare: 180000, room: 25000, food: 10000, abroad: true },
     { v: "eu",     label: "ヨーロッパ",             fare: 200000, room: 20000, food: 9000, abroad: true },
     { v: "oce",    label: "オーストラリア・ニュージーランド", fare: 170000, room: 20000, food: 9000, abroad: true },
+    { v: "sam",    label: "南米（ボリビア・ペルーなど）", fare: 300000, room: 9000, food: 3500, abroad: true,
+      extra: [{ n: "現地の国内線・長距離バス", a: 35000 }, { n: "ESTA（アメリカ経由の場合）", a: 6000 }, { n: "防寒着・高山病の薬など", a: 10000 }] },
   ];
   const STYLE = { save: { label: "節約", fare: 0.8, room: 0.6, food: 0.7 }, normal: { label: "ふつう", fare: 1, room: 1, food: 1 }, rich: { label: "ちょっと贅沢", fare: 1.5, room: 2, food: 1.6 } };
 
@@ -46,9 +48,12 @@
         items.push({ n: "スマホ通信（eSIMなど）", a: 700 * days * people });
         if (a.passport === "no") items.push({ n: "パスポート申請（10年）", a: 16300 * people });
       }
+      for (const x of d.extra || []) items.push({ n: x.n, a: x.a * people });
       const sub = items.reduce((t, x) => t + x.a, 0);
       items.push({ n: "予備費（10%）", a: sub * 0.1 });
-      return { items: items.map((x) => ({ n: x.n, a: ceil1000(x.a) })), notes: "航空券や宿は時期（連休・夏休み）で大きく変わります。予約サイトで実際の値段を見て内訳を直してください。" };
+      const notes = "航空券や宿は時期（連休・夏休み）で大きく変わります。予約サイトで実際の値段を見て内訳を直してください。"
+        + (d.v === "sam" ? " 南米は乗り継ぎで片道30時間以上かかるので、7泊以上がおすすめです。" : "");
+      return { items: items.map((x) => ({ n: x.n, a: ceil1000(x.a) })), notes };
     },
   };
 
