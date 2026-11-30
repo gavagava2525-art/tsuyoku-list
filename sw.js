@@ -1,7 +1,7 @@
 // オフラインで動かすためのキャッシュ。index.html などを変えたら VERSION を上げる。
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "tsuyoku-" + VERSION;
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CORE = ["./", "./index.html", "./estimate.js", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
