@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>強くなるリスト</title>
+<meta name="description" content="やりたいことに期限をつけてカウントダウンし、必要なお金とステップを記録する目標トラッカー。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="強くなる">
+<meta name="theme-color" content="#EDF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1015" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a training log. Summary strip, an add-goal panel, then one card per goal with a big countdown on the left and money/steps on the right. */
+:root {
+  --bg: #EDF0F4;
+  --surface: #FFFFFF;
+  --sunken: #F5F7FA;
+  --ink: #11151C;
+  --muted: #5A6574;
+  --line: #D4DAE2;
+  --accent: #2B45E0;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3E8FF;
+  --gold: #A9740A;
+  --gold-soft: #FBF1DB;
+  --good: #1D8148;
+  --warn: #A96300;
+  --crit: #C42F28;
+  --font-display: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1015; --surface: #161A21; --sunken: #1C212A; --ink: #E8ECF2; --muted: #93A0B0; --line: #2A313C;
+    --accent: #8094FF; --accent-ink: #0D1015; --accent-soft: #232A4D; --gold: #E5B547; --gold-soft: #2E2716;
+    --good: #4CC47E; --warn: #F0A43A; --crit: #FF6B61; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1015; --surface: #161A21; --sunken: #1C212A; --ink: #E8ECF2; --muted: #93A0B0; --line: #2A313C;
+  --accent: #8094FF; --accent-ink: #0D1015; --accent-soft: #232A4D; --gold: #E5B547; --gold-soft: #2E2716;
+  --good: #4CC47E; --warn: #F0A43A; --crit: #FF6B61; color-scheme: dark;
+}
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.brand h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: .02em; }
+.brand p { margin: 6px 0 0; color: var(--muted); max-width: 46ch; }
+.save-note { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.save-note .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.save-note.ok .dot { background: var(--good); }
+.save-note.local .dot { background: var(--warn); }
+
+/* summary */
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.stat { padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat .label { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.stat .value { font-family: var(--font-display); font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.stat .sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 500; line-height: 1.3; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.gold { background: var(--gold); color: var(--surface); border-color: var(--gold); font-weight: 700; }
+.btn.danger { color: var(--crit); }
+.btn.danger.solid { background: var(--crit); color: var(--surface); border-color: var(--crit); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding-inline: 8px; }
+.btn.ghost:hover { color: var(--ink); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* toolbar */
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.tabs button { border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tabs .count { font-family: var(--font-num); font-size: 12px; margin-left: 4px; opacity: .8; }
+
+/* form */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 16px; }
+.panel h2 { font-family: var(--font-display); font-weight: 400; font-size: 20px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-size: 13px; font-weight: 700; }
+.field .hint { font-size: 12px; color: var(--muted); font-weight: 400; }
+.field input, .field select, .field textarea { font-size: 16px; width: 100%; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+.field textarea { resize: vertical; min-height: 72px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.form-error { color: var(--crit); font-size: 13px; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* goal cards */
+.list { display: grid; gap: 14px; }
+.goal { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  display: grid; grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; }
+.cd { background: var(--sunken); border-right: 1px solid var(--line); padding: 18px 16px; display: grid; align-content: start; gap: 4px; }
+.cd .cap { font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.cd .days { white-space: nowrap; font-family: var(--font-display); font-size: 46px; line-height: 1; letter-spacing: -.01em; }
+.cd .days small { font-family: var(--font-body); font-weight: 700; font-size: 16px; margin-left: 4px; }
+.cd .hms { font-family: var(--font-num); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.cd .date { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.goal.s-crit .cd .days { color: var(--crit); }
+.goal.s-warn .cd .days { color: var(--warn); }
+.goal.s-over .cd .days { color: var(--crit); }
+.goal.s-done .cd { background: var(--gold-soft); }
+.goal.s-done .cd .days { color: var(--gold); font-size: 34px; }
+
+.body { padding: 16px 18px 18px; display: grid; gap: 14px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.head h3 { font-size: 19px; font-weight: 700; line-height: 1.4; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.cat { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.st-ok { color: var(--good); border-color: currentColor; }
+.chip.st-warn { color: var(--warn); border-color: currentColor; }
+.chip.st-crit, .chip.st-over { color: var(--crit); border-color: currentColor; }
+.chip.st-done { color: var(--gold); border-color: currentColor; }
+.why { margin: 0; color: var(--muted); font-size: 14px; border-left: 2px solid var(--line); padding-left: 10px; overflow-wrap: anywhere; }
+.why b { color: var(--ink); font-weight: 700; margin-right: 6px; font-size: 12px; }
+
+.section-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.money { display: grid; gap: 8px; }
+.money-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.money-amt { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }
+.money-amt span { color: var(--muted); font-weight: 500; font-size: 14px; }
+.bar { height: 10px; background: var(--sunken); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s ease; }
+.money.met .bar i { background: var(--good); }
+.pace { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.pace strong { color: var(--ink); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.money.met .pace strong { color: var(--good); }
+.deposit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.deposit input { font-size: 16px; width: 140px; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-family: var(--font-num); }
+.history { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; max-height: 180px; overflow-y: auto; }
+.history li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; background: var(--sunken); border-radius: 6px; }
+.history .neg { color: var(--crit); }
+
+.steps { display: grid; gap: 6px; }
+.step { display: flex; align-items: flex-start; gap: 8px; }
+.step input[type=checkbox] { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); flex: none; }
+.step label { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.step.done label { color: var(--muted); text-decoration: line-through; }
+.step .x { opacity: .5; }
+.step:hover .x { opacity: 1; }
+.add-step { display: flex; gap: 8px; }
+.add-step input { font-size: 16px; flex: 1; min-width: 0; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.steps-count { font-family: var(--font-num); font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--line); padding-top: 12px; }
+.actions .spacer { flex: 1; }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--crit); }
+
+.stamp { justify-self: start; margin-top: 10px; font-family: var(--font-display); color: var(--gold); border: 3px solid var(--gold);
+  border-radius: 8px; padding: 2px 10px; font-size: 20px; transform: rotate(-8deg); opacity: .9; pointer-events: none; }
+.goal.pop { animation: pop .6s ease; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+@media (max-width: 640px) {
+  .goal { grid-template-columns: minmax(0, 1fr); }
+  .cd { border-right: 0; border-bottom: 1px solid var(--line); grid-template-columns: auto 1fr; align-items: end; column-gap: 14px; }
+  .cd .cap, .cd .date { grid-column: 1 / -1; }
+  .cd .days { font-size: 44px; }
+}
+
+/* empty / notes */
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 28px 22px; display: grid; gap: 14px; justify-items: start; }
+.empty h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; }
+.empty p { margin: 0; color: var(--muted); max-width: 52ch; }
+.empty ol { margin: 0; padding-left: 1.3em; color: var(--muted); display: grid; gap: 2px; }
+.empty .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.notice { font-size: 13px; padding: 10px 14px; border-radius: 8px; background: var(--gold-soft); color: var(--ink); border: 1px solid var(--line); }
+.loading { color: var(--muted); padding: 20px 0; }
+.remind { background: var(--surface); border: 1px solid var(--crit); border-radius: var(--r); padding: 12px 16px; display: grid; gap: 6px; font-size: 14px; }
+.remind strong { color: var(--crit); }
+.remind ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.remind li { display: flex; justify-content: space-between; gap: 12px; }
+.remind li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.remind li .num { color: var(--crit); white-space: nowrap; }
+.backup { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 10px; color: var(--muted); font-size: 13px; }
+.backup h2 { font-size: 14px; color: var(--ink); }
+.backup p { margin: 0; max-width: 60ch; }
+.backup .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tip { background: var(--accent-soft); color: var(--ink); border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
+.tip b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .goal.pop { animation: none; } .bar i { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>強くなるリスト</h1>
+      <p>やりたいことに期限と理由をつける。お金と小さな一歩を毎日積み上げる。</p>
+    </div>
+    <div id="saveNote" class="save-note"><span class="dot"></span><span id="saveText">接続中…</span></div>
+  </header>
+
+  <section class="summary" aria-label="まとめ">
+    <div class="stat"><span class="label">進行中</span><span class="value num" id="sActive">–</span><span class="sub" id="sActiveSub">&nbsp;</span></div>
+    <div class="stat"><span class="label">達成</span><span class="value num" id="sDone">–</span><span class="sub" id="sDoneSub">&nbsp;</span></div>
+    <div class="stat"><span class="label">貯金の合計</span><span class="value num" id="sSaved">–</span><span class="sub" id="sSavedSub">&nbsp;</span></div>
+    <div class="stat"><span class="label">次の期限</span><span class="value num" id="sNext">–</span><span class="sub" id="sNextSub">&nbsp;</span></div>
+  </section>
+
+  <div id="installTip" class="tip" hidden><b>iPhoneのアプリにする：</b>Safariの共有ボタン（□に↑）→「ホーム画面に追加」。ホーム画面から開くと全画面で使えて、オフラインでも動きます。</div>
+
+  <div id="remind" class="remind" hidden></div>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <div class="toolbar">
+    <div class="tabs" role="group" aria-label="表示">
+      <button type="button" data-filter="active" aria-pressed="true">進行中<span class="count" id="cActive"></span></button>
+      <button type="button" data-filter="done" aria-pressed="false">達成済み<span class="count" id="cDone"></span></button>
+      <button type="button" data-filter="all" aria-pressed="false">すべて<span class="count" id="cAll"></span></button>
+    </div>
+    <button type="button" class="btn primary" id="openForm">＋ 目標を追加</button>
+  </div>
+
+  <form class="panel" id="goalForm" hidden novalidate>
+    <h2 id="formTitle">新しい目標</h2>
+    <div class="fields">
+      <div class="field wide">
+        <label for="fTitle">やりたいこと・目標</label>
+        <input id="fTitle" maxlength="120" placeholder="例：フルマラソンを完走する" required>
+      </div>
+      <div class="field">
+        <label for="fDeadline">期限</label>
+        <input id="fDeadline" type="date" required>
+      </div>
+      <div class="field">
+        <label for="fCat">分類</label>
+        <select id="fCat">
+          <option value="shin">心（メンタル・習慣）</option>
+          <option value="gi">技（スキル・勉強）</option>
+          <option value="tai">体（体力・健康）</option>
+          <option value="zai">財（お金・仕事）</option>
+          <option value="kei">経験（旅・挑戦）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fTarget">必要なお金 <span class="hint">（円・なければ空欄）</span></label>
+        <input id="fTarget" type="number" inputmode="numeric" min="0" step="1" placeholder="例：150000">
+      </div>
+      <div class="field">
+        <label for="fSaved">今ある貯金 <span class="hint">（円・追加時のみ）</span></label>
+        <input id="fSaved" type="number" inputmode="numeric" min="0" step="1" placeholder="0">
+      </div>
+      <div class="field wide">
+        <label for="fWhy">なぜやる？ <span class="hint">迷ったときに読み返す一文</span></label>
+        <textarea id="fWhy" maxlength="400" placeholder="例：自分は最後までやり切れる人間だと証明したいから"></textarea>
+      </div>
+      <div class="field wide" id="stepsField">
+        <label for="fSteps">最初のステップ <span class="hint">1行に1つ</span></label>
+        <textarea id="fSteps" maxlength="1200" placeholder="例：&#10;ランニングシューズを買う&#10;週3回5km走る&#10;ハーフマラソンにエントリー"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn primary" id="formSubmit">追加する</button>
+      <button type="button" class="btn" id="formCancel">キャンセル</button>
+      <span class="form-error" id="formError" role="alert"></span>
+    </div>
+  </form>
+
+  <div id="list" class="list"><p class="loading">目標を読み込み中…</p></div>
+
+  <section class="backup" aria-labelledby="backupTitle">
+    <h2 id="backupTitle">バックアップ</h2>
+    <p>データはこのiPhoneの中だけに保存されます。機種変更やアプリを消すときに備えて、ときどき書き出して「ファイル」アプリやiCloud Driveに保存しておくと安心です。</p>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">書き出す</button>
+      <button type="button" class="btn" id="importBtn">読み込む</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <span id="backupMsg" role="status"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const CATS = { shin: "心", gi: "技", tai: "体", zai: "財", kei: "経験" };
+  const DAY = 86400000;
+  const LS_KEY = "tsuyoku-goals-v1";
+
+  let goals = [];
+  let filter = "active";
+  let editingId = null;
+  let ready = false;
+  const ui = { history: new Set(), confirm: null, pop: null };
+
+  const $ = (id) => document.getElementById(id);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
+    return el;
+  }
+  const yen = (n) => "¥" + Math.round(n || 0).toLocaleString("ja-JP");
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const pad = (n) => String(n).padStart(2, "0");
+  const todayStr = (offsetDays = 0) => { const d = new Date(Date.now() + offsetDays * DAY); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const deadlineMs = (g) => new Date(g.deadline + "T23:59:59").getTime();
+  const savedOf = (g) => (g.deposits || []).reduce((s, d) => s + (Number(d.a) || 0), 0);
+  const fmtDate = (str) => { const d = new Date(str + "T00:00:00"); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`; };
+  const fmtShort = (ms) => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; };
+
+  function status(g, now = Date.now()) {
+    if (g.done) return { key: "done", label: "達成" };
+    const left = deadlineMs(g) - now;
+    if (left < 0) return { key: "over", label: "期限切れ" };
+    if (left <= 7 * DAY) return { key: "crit", label: "あと1週間以内" };
+    if (left <= 30 * DAY) return { key: "warn", label: "1か月以内" };
+    return { key: "ok", label: "進行中" };
+  }
+
+  /* ---------- storage (this device) ---------- */
+  const store = {
+    async save(g) {
+      const i = goals.findIndex((x) => x.id === g.id);
+      if (i >= 0) goals[i] = g; else goals.push(g);
+      persist(); render();
+    },
+    async remove(id) { goals = goals.filter((g) => g.id !== id); persist(); render(); },
+  };
+  function persist() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(goals)); setSaveNote("ok", "このiPhoneに自動保存"); }
+    catch (e) { setSaveNote("local", "保存できませんでした"); notice("保存できませんでした。iPhoneの空き容量を確認してください。"); }
+  }
+  function loadLocal() { try { const v = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function setSaveNote(kind, text) { $("saveNote").className = "save-note " + kind; $("saveText").textContent = text; }
+  function notice(text) { const n = $("notice"); n.textContent = text || ""; n.hidden = !text; }
+
+  function reminders() {
+    const now = Date.now();
+    const soon = goals.filter((g) => !g.done && deadlineMs(g) - now <= 7 * DAY).sort((a, b) => deadlineMs(a) - deadlineMs(b));
+    const box = $("remind");
+    if (!soon.length) { box.hidden = true; return; }
+    box.replaceChildren(h("strong", { text: "期限が近い目標" }), h("ul", null, soon.map((g) => {
+      const left = deadlineMs(g) - now;
+      const t = left < 0 ? `${Math.floor(-left / DAY)}日過ぎています` : Math.floor(left / DAY) === 0 ? "今日まで" : `あと${Math.floor(left / DAY)}日`;
+      return h("li", null, h("span", { text: g.title }), h("span", { class: "num", text: t }));
+    })));
+    box.hidden = false;
+  }
+
+  function init() {
+    goals = loadLocal();
+    setSaveNote("ok", "このiPhoneに自動保存");
+    ready = true; render(); reminders();
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    $("installTip").hidden = standalone;
+  }
+
+  /* ---------- backup ---------- */
+  async function exportBackup() {
+    const data = JSON.stringify({ app: "tsuyoku-list", version: 1, exportedAt: new Date().toISOString(), goals }, null, 2);
+    const name = `tsuyoku-backup-${todayStr()}.json`;
+    const file = new File([data], name, { type: "application/json" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "強くなるリスト バックアップ" }); $("backupMsg").textContent = "書き出しました。"; return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const url = URL.createObjectURL(file);
+    const a = h("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    $("backupMsg").textContent = "ファイルを保存しました。";
+  }
+  async function importBackup(file) {
+    try {
+      const obj = JSON.parse(await file.text());
+      const list = Array.isArray(obj) ? obj : obj.goals;
+      if (!Array.isArray(list)) throw new Error("bad");
+      const valid = list.filter((g) => g && typeof g.id === "string" && typeof g.title === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline || ""));
+      const byId = new Map(goals.map((g) => [g.id, g]));
+      for (const g of valid) byId.set(g.id, g);
+      goals = [...byId.values()]; persist(); render(); reminders();
+      $("backupMsg").textContent = `${valid.length}件の目標を読み込みました。`;
+    } catch (e) { $("backupMsg").textContent = "読み込めませんでした。このアプリで書き出したファイルを選んでください。"; }
+  }
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
+
+  /* ---------- form ---------- */
+  const form = $("goalForm");
+  function openForm(g) {
+    editingId = g ? g.id : null;
+    $("formTitle").textContent = g ? "目標を編集" : "新しい目標";
+    $("formSubmit").textContent = g ? "保存する" : "追加する";
+    $("fTitle").value = g ? g.title : "";
+    $("fDeadline").value = g ? g.deadline : "";
+    $("fDeadline").min = g ? "" : todayStr();
+    $("fCat").value = g ? g.cat : "shin";
+    $("fTarget").value = g && g.target ? g.target : "";
+    $("fSaved").value = "";
+    $("fSaved").closest(".field").hidden = !!g;
+    $("stepsField").hidden = !!g;
+    $("fSteps").value = "";
+    $("fWhy").value = g ? g.why || "" : "";
+    $("formError").textContent = "";
+    form.hidden = false;
+    $("openForm").hidden = true;
+    form.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    $("fTitle").focus({ preventScroll: true });
+  }
+  function closeForm() { form.hidden = true; editingId = null; $("openForm").hidden = false; }
+  $("openForm").addEventListener("click", () => openForm(null));
+  $("formCancel").addEventListener("click", closeForm);
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const title = $("fTitle").value.trim();
+    const deadline = $("fDeadline").value;
+    if (!title) { $("formError").textContent = "目標を入力してください。"; $("fTitle").focus(); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) { $("formError").textContent = "期限の日付を選んでください。"; $("fDeadline").focus(); return; }
+    const targetRaw = $("fTarget").value.trim();
+    const target = targetRaw === "" ? null : Math.max(0, Math.round(Number(targetRaw)));
+    if (targetRaw !== "" && !Number.isFinite(target)) { $("formError").textContent = "必要なお金は数字で入力してください。"; return; }
+    const base = {
+      title, deadline, cat: $("fCat").value, why: $("fWhy").value.trim(), target: target || null,
+    };
+    let g;
+    if (editingId) {
+      const old = goals.find((x) => x.id === editingId);
+      if (!old) { closeForm(); return; }
+      g = { ...old, ...base };
+    } else {
+      const saved = Math.max(0, Math.round(Number($("fSaved").value) || 0));
+      g = {
+        id: uid(), ...base, createdAt: Date.now(), done: false, doneAt: null,
+        deposits: saved ? [{ a: saved, t: Date.now(), n: "スタート時の貯金" }] : [],
+        steps: $("fSteps").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 30).map((t) => ({ t, d: false })),
+      };
+      filter = "active"; syncTabs();
+    }
+    closeForm();
+    try { await store.save(g); } catch (e) {}
+  });
+
+  /* ---------- tabs ---------- */
+  function syncTabs() { document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === filter))); }
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.filter; syncTabs(); render(); }));
+
+  /* ---------- actions ---------- */
+  const find = (id) => goals.find((g) => g.id === id);
+  async function mutate(id, fn) {
+    const g = find(id); if (!g) return;
+    const next = JSON.parse(JSON.stringify(g));
+    fn(next);
+    try { await store.save(next); } catch (e) {}
+  }
+
+  function sampleGoals() {
+    const now = Date.now();
+    return [
+      { id: uid(), title: "（例）フルマラソンを完走する", deadline: todayStr(120), cat: "tai", why: "最後までやり切れる自分になりたいから", target: 60000,
+        deposits: [{ a: 20000, t: now - 20 * DAY, n: "" }, { a: 8000, t: now - 3 * DAY, n: "" }], steps: [{ t: "ランニングシューズを買う", d: true }, { t: "週3回5km走る", d: false }, { t: "ハーフマラソンにエントリー", d: false }], done: false, doneAt: null, createdAt: now },
+      { id: uid(), title: "（例）一人で海外旅行に行く", deadline: todayStr(240), cat: "kei", why: "知らない場所でも自分で動ける自信をつける", target: 250000,
+        deposits: [{ a: 50000, t: now - 40 * DAY, n: "ボーナスから" }], steps: [{ t: "パスポートを取る", d: false }, { t: "行き先を決める", d: false }], done: false, doneAt: null, createdAt: now },
+      { id: uid(), title: "（例）毎朝6時に起きる習慣を30日続ける", deadline: todayStr(5), cat: "shin", why: "朝を制する人は一日を制する", target: null,
+        deposits: [], steps: [{ t: "23時にスマホを置く", d: true }], done: false, doneAt: null, createdAt: now },
+    ];
+  }
+  async function addSamples() { for (const g of sampleGoals()) { try { await store.save(g); } catch (e) { break; } } }
+
+  /* ---------- render ---------- */
+  function cdParts(g, now) {
+    if (g.done) return null;
+    const left = deadlineMs(g) - now;
+    const abs = Math.abs(left);
+    const d = Math.floor(abs / DAY), hh = Math.floor(abs % DAY / 3600000), mm = Math.floor(abs % 3600000 / 60000), ss = Math.floor(abs % 60000 / 1000);
+    return { over: left < 0, d, hms: `${pad(hh)}:${pad(mm)}:${pad(ss)}` };
+  }
+
+  function renderSummary() {
+    const active = goals.filter((g) => !g.done), done = goals.filter((g) => g.done);
+    $("sActive").textContent = active.length;
+    const over = active.filter((g) => deadlineMs(g) < Date.now()).length;
+    $("sActiveSub").textContent = over ? `期限切れ ${over}件` : active.length ? "期限内" : "目標を追加しよう";
+    $("sDone").textContent = done.length;
+    $("sDoneSub").textContent = goals.length ? `達成率 ${Math.round(done.length / goals.length * 100)}%` : " ";
+    const withMoney = active.filter((g) => g.target);
+    const saved = withMoney.reduce((s, g) => s + Math.min(savedOf(g), g.target), 0);
+    const target = withMoney.reduce((s, g) => s + g.target, 0);
+    $("sSaved").textContent = yen(saved);
+    $("sSavedSub").textContent = target ? `目標 ${yen(target)} の ${Math.round(saved / target * 100)}%` : "お金が必要な目標なし";
+    const next = active.filter((g) => deadlineMs(g) >= Date.now()).sort((a, b) => deadlineMs(a) - deadlineMs(b))[0];
+    if (next) {
+      const d = Math.floor((deadlineMs(next) - Date.now()) / DAY);
+      $("sNext").textContent = d === 0 ? "今日" : `${d}日`;
+      $("sNextSub").textContent = next.title;
+    } else { $("sNext").textContent = "–"; $("sNextSub").textContent = " "; }
+    $("cActive").textContent = active.length; $("cDone").textContent = done.length; $("cAll").textContent = goals.length;
+  }
+
+  function moneyBlock(g, now) {
+    if (!g.target) return null;
+    const saved = savedOf(g), remain = Math.max(0, g.target - saved);
+    const pct = Math.max(0, Math.min(100, saved / g.target * 100));
+    const met = remain === 0;
+    const daysLeft = Math.max(1, Math.ceil((deadlineMs(g) - now) / DAY));
+    const overdue = deadlineMs(g) < now;
+    const pace = met
+      ? [h("span", null, "必要なお金は ", h("strong", { text: "貯まりました ✓" }))]
+      : g.done ? [h("span", null, "残り ", h("strong", { text: yen(remain) }))]
+      : overdue ? [h("span", null, "残り ", h("strong", { text: yen(remain) })), h("span", { text: "期限を延ばすか計画を見直そう" })]
+      : [
+          h("span", null, "あと ", h("strong", { text: yen(remain) })),
+          h("span", null, "1日 ", h("strong", { text: yen(Math.ceil(remain / daysLeft)) })),
+          h("span", null, "1か月 ", h("strong", { text: yen(Math.ceil(remain / Math.max(1, daysLeft / 30.4))) })),
+        ];
+    const inputId = "dep-" + g.id;
+    const amt = h("input", { id: inputId, type: "number", inputmode: "numeric", step: "1", placeholder: "金額（円）", "aria-label": "貯金した金額" });
+    const record = async (sign) => {
+      const v = Math.round(Number(amt.value));
+      if (!v || !Number.isFinite(v) || v <= 0) { amt.focus(); return; }
+      await mutate(g.id, (x) => { x.deposits = (x.deposits || []).concat({ a: sign * v, t: Date.now(), n: "" }).slice(-200); });
+    };
+    amt.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); record(1); } });
+    const histOpen = ui.history.has(g.id);
+    const deps = (g.deposits || []).slice().reverse();
+    return h("div", { class: "money" + (met ? " met" : "") },
+      h("div", { class: "money-top" },
+        h("span", { class: "section-label", text: "必要なお金" }),
+        h("span", { class: "money-amt" }, yen(saved), h("span", null, ` / ${yen(g.target)}（${Math.floor(pct)}%）`))),
+      h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pct)) }, h("i", { style: `width:${pct}%` })),
+      h("div", { class: "pace" }, pace),
+      g.done ? null : h("div", { class: "deposit" },
+        amt,
+        h("button", { type: "button", class: "btn primary", onclick: () => record(1) }, "貯金を記録"),
+        h("button", { type: "button", class: "btn", onclick: () => record(-1) }, "使った・引き出した"),
+        deps.length ? h("button", { type: "button", class: "btn ghost", "aria-expanded": String(histOpen), onclick: () => { histOpen ? ui.history.delete(g.id) : ui.history.add(g.id); render(); } }, histOpen ? "履歴を閉じる" : `履歴（${deps.length}）`) : null),
+      histOpen && deps.length ? h("ul", { class: "history" }, deps.map((d) =>
+        h("li", null, h("span", { text: `${new Date(d.t).toLocaleDateString("ja-JP")}${d.n ? "　" + d.n : ""}` }), h("span", { class: "num" + (d.a < 0 ? " neg" : ""), text: (d.a < 0 ? "−" : "+") + yen(Math.abs(d.a)) })))) : null
+    );
+  }
+
+  function stepsBlock(g) {
+    const steps = g.steps || [];
+    const doneN = steps.filter((s) => s.d).length;
+    const inp = h("input", { type: "text", maxlength: "120", placeholder: "次の一歩を追加", "aria-label": "ステップを追加" });
+    const add = async () => { const t = inp.value.trim(); if (!t) return; await mutate(g.id, (x) => { x.steps = (x.steps || []).concat({ t, d: false }).slice(0, 50); }); };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    return h("div", { class: "steps" },
+      h("div", null, h("span", { class: "section-label", text: "ステップ" }), steps.length ? h("span", { class: "steps-count", text: `${doneN}/${steps.length}` }) : null),
+      steps.map((s, i) => {
+        const cid = `st-${g.id}-${i}`;
+        return h("div", { class: "step" + (s.d ? " done" : "") },
+          h("input", { type: "checkbox", id: cid, checked: s.d, onchange: (e) => mutate(g.id, (x) => { x.steps[i].d = e.target.checked; }) }),
+          h("label", { for: cid, text: s.t }),
+          g.done ? null : h("button", { type: "button", class: "btn ghost x", "aria-label": `「${s.t}」を削除`, onclick: () => mutate(g.id, (x) => { x.steps.splice(i, 1); }) }, "×"));
+      }),
+      g.done ? null : h("div", { class: "add-step" }, inp, h("button", { type: "button", class: "btn", onclick: add }, "追加")));
+  }
+
+  function card(g, now) {
+    const st = status(g, now);
+    const cd = cdParts(g, now);
+    const cdBox = g.done
+      ? h("div", { class: "cd" }, h("span", { class: "cap", text: "達成日" }), h("div", { class: "days", text: g.doneAt ? fmtShort(g.doneAt) : "達成" }), h("div", { class: "date", text: `期限 ${fmtDate(g.deadline)}` }), h("div", { class: "stamp", "aria-hidden": "true", text: "達成" }))
+      : h("div", { class: "cd" },
+          h("span", { class: "cap", text: cd.over ? "期限を過ぎて" : "残り" }),
+          h("div", { class: "days", "data-cd-days": g.id }, String(cd.d), h("small", { text: "日" })),
+          h("div", { class: "hms", "data-cd-hms": g.id, text: cd.hms }),
+          h("div", { class: "date", text: `期限 ${fmtDate(g.deadline)}` }));
+
+    const confirming = ui.confirm === g.id;
+    const actions = h("div", { class: "actions" },
+      confirming
+        ? h("div", { class: "confirm" }, "この目標を削除しますか？元に戻せません。",
+            h("button", { type: "button", class: "btn danger solid", onclick: () => { ui.confirm = null; store.remove(g.id); } }, "削除する"),
+            h("button", { type: "button", class: "btn", onclick: () => { ui.confirm = null; render(); } }, "やめる"))
+        : [
+            g.done
+              ? h("button", { type: "button", class: "btn", onclick: () => mutate(g.id, (x) => { x.done = false; x.doneAt = null; }) }, "進行中に戻す")
+              : h("button", { type: "button", class: "btn gold", onclick: () => { ui.pop = g.id; mutate(g.id, (x) => { x.done = true; x.doneAt = Date.now(); }); } }, "達成した！"),
+            h("button", { type: "button", class: "btn", onclick: () => openForm(g) }, "編集"),
+            h("span", { class: "spacer" }),
+            h("button", { type: "button", class: "btn ghost danger", onclick: () => { ui.confirm = g.id; render(); } }, "削除"),
+          ]);
+
+    const el = h("article", { class: `goal s-${st.key}` + (ui.pop === g.id && g.done ? " pop" : ""), "data-id": g.id },
+      cdBox,
+      h("div", { class: "body" },
+        h("div", { class: "head" },
+          h("h3", { text: g.title }),
+          h("div", { class: "chips" }, h("span", { class: "chip cat", text: CATS[g.cat] || "目標" }), h("span", { class: `chip st-${st.key}`, "data-st": g.id, text: st.label }))),
+        g.why ? h("p", { class: "why" }, h("b", { text: "なぜ" }), g.why) : null,
+        moneyBlock(g, now),
+        stepsBlock(g),
+        actions));
+    return el;
+  }
+
+  function emptyState() {
+    if (filter === "done") return h("div", { class: "empty" }, h("h2", { text: "まだ達成した目標はありません" }), h("p", { text: "やり切った目標はここに「達成」の印つきで並びます。最初の1つを目指そう。" }));
+    return h("div", { class: "empty" },
+      h("h2", { text: "最初の目標を決めよう" }),
+      h("p", { text: "やりたいことを1つ書くと、期限までのカウントダウンが始まります。お金が必要なら金額を入れておくと、1日あたりいくら貯めればいいかを計算します。" }),
+      h("ol", null, h("li", { text: "目標と期限を入れる" }), h("li", { text: "必要なお金と「なぜやるか」を書く" }), h("li", { text: "貯金やステップを記録して、達成したら「達成した！」" })),
+      h("div", { class: "row" },
+        h("button", { type: "button", class: "btn primary", onclick: () => openForm(null) }, "＋ 目標を追加"),
+        h("button", { type: "button", class: "btn", onclick: addSamples }, "例を3つ入れて試す")));
+  }
+
+  function render() {
+    renderSummary();
+    const list = $("list");
+    if (!ready) return;
+    const now = Date.now();
+    let shown = goals.filter((g) => filter === "all" || (filter === "done" ? g.done : !g.done));
+    shown.sort((a, b) => (a.done - b.done) || (a.done ? (b.doneAt || 0) - (a.doneAt || 0) : deadlineMs(a) - deadlineMs(b)));
+    const scrollY = window.scrollY;
+    list.replaceChildren(...(shown.length ? shown.map((g) => card(g, now)) : [emptyState()]));
+    window.scrollTo(0, scrollY);
+    ui.pop = null;
+    reminders();
+  }
+
+  function tick() {
+    const now = Date.now();
+    for (const g of goals) {
+      if (g.done) continue;
+      const cd = cdParts(g, now);
+      const dEl = document.querySelector(`[data-cd-days="${g.id}"]`);
+      if (dEl && dEl.firstChild && dEl.firstChild.nodeType === 3 && dEl.firstChild.data !== String(cd.d)) dEl.firstChild.data = String(cd.d);
+      const hEl = document.querySelector(`[data-cd-hms="${g.id}"]`);
+      if (hEl) hEl.textContent = cd.hms;
+      const card = document.querySelector(`.goal[data-id="${g.id}"]`);
+      const st = status(g, now);
+      if (card && !card.classList.contains("s-" + st.key)) { render(); return; }
+    }
+  }
+  setInterval(tick, 1000);
+  renderSummary();
+  init();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); reminders(); } });
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
