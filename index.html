@@ -237,10 +237,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .items-ed .total { display: flex; justify-content: space-between; font-weight: 700; padding: 6px 2px 0; border-top: 1px solid var(--line); }
 .items-ed .total .num { font-size: 16px; }
 .goal .items-ed input { background: var(--sunken); }
-.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
-#aiKey { font-size: 16px; flex: 1 1 220px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-family: var(--font-num); }
 .tip { background: var(--accent-soft); color: var(--ink); border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
 .tip b { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .goal.pop { animation: none; } .bar i { transition: none; } }
@@ -342,16 +338,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
     </div>
   </section>
 
-  <section class="backup" aria-labelledby="aiTitle">
-    <h2 id="aiTitle">AIの設定</h2>
-    <p>テンプレートにない目標は、AI（Claude）が質問をして必要なお金を計算します。使うには Anthropic の APIキーが必要です。キーは console.anthropic.com で作れます。1回の計算で数円〜十数円ほどの利用料がかかります。キーはこのiPhoneの中にだけ保存され、計算のときに Anthropic にだけ送られます。</p>
-    <div class="row">
-      <input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." aria-label="APIキー">
-      <button type="button" class="btn" id="aiKeySave">保存</button>
-      <button type="button" class="btn ghost" id="aiKeyDel">削除</button>
-      <span id="aiKeyMsg" role="status"></span>
-    </div>
-  </section>
 </div>
 
 <script src="estimate.js"></script>
@@ -429,6 +415,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   }
 
   function init() {
+    try { localStorage.removeItem("tsuyoku-anthropic-key"); } catch (e) {}
     goals = loadLocal();
     setSaveNote("ok", "このiPhoneに自動保存");
     ready = true; render(); reminders();
@@ -462,19 +449,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
       $("backupMsg").textContent = `${valid.length}件の目標を読み込みました。`;
     } catch (e) { $("backupMsg").textContent = "読み込めませんでした。このアプリで書き出したファイルを選んでください。"; }
   }
-  function syncKeyUi(msg) {
-    const has = !!Estimate.getKey();
-    $("aiKey").value = ""; $("aiKey").placeholder = has ? "保存済み（変えるときだけ入力）" : "sk-ant-...";
-    $("aiKeyDel").hidden = !has;
-    $("aiKeyMsg").textContent = msg || (has ? "APIキーは保存済みです。" : "");
-  }
-  $("aiKeySave").addEventListener("click", () => {
-    const k = $("aiKey").value.trim();
-    if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)) { $("aiKeyMsg").textContent = "「sk-ant-」で始まるAPIキーを貼り付けてください。"; return; }
-    Estimate.setKey(k); syncKeyUi("保存しました。"); renderEst();
-  });
-  $("aiKeyDel").addEventListener("click", () => { Estimate.setKey(""); syncKeyUi("削除しました。"); renderEst(); });
-  syncKeyUi();
 
   $("exportBtn").addEventListener("click", exportBackup);
   $("importBtn").addEventListener("click", () => $("importFile").click());
@@ -541,48 +515,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
     return wrap;
   }
 
-  async function runAi(step) {
-    const title = $("fTitle").value.trim();
-    if (!title) { est.error = "先に「やりたいこと・目標」を入力してください。"; renderEst(); return; }
-    const g = { title, deadline: $("fDeadline").value, why: $("fWhy").value.trim() };
-    est.ctrl = new AbortController(); est.loading = true; est.error = ""; renderEst();
-    try {
-      if (step === "questions") { est.aiQs = await Estimate.aiQuestions(g, est.ctrl.signal); est.answers = {}; est.result = null; }
-      else est.result = await Estimate.aiEstimate(g, est.aiQs, est.answers, est.ctrl.signal);
-    } catch (e) { if (!(e && e.code === "aborted")) est.error = Estimate.errorText(e); }
-    est.loading = false; est.ctrl = null; renderEst();
-  }
 
   function renderEst() {
     const box = $("est");
     if (box.hidden) return;
     const kids = [h("div", { class: "est-head" }, h("strong", { text: "必要なお金を計算" }), h("button", { type: "button", class: "btn ghost", onclick: closeEst }, "閉じる"))];
-    const choices = [...Estimate.TEMPLATES.map((t) => [t.id, t.label]), ["ai", "AIに質問してもらう"], ["manual", "自分で内訳を入れる"]];
+    const choices = [...Estimate.TEMPLATES.map((t) => [t.id, t.label]), ["manual", "自分で内訳を入れる"]];
     kids.push(h("div", { class: "est-tpls", role: "group", "aria-label": "目標の種類" }, choices.map(([id, label]) =>
       h("button", { type: "button", "aria-pressed": String(est.tpl === id), onclick: () => openEst(id, est.tpl === "manual" ? null : undefined) }, label))));
-    if (!est.tpl) kids.push(h("p", { class: "est-msg", text: "目標に近いものを選んでください。当てはまらなければ「AIに質問してもらう」か「自分で内訳を入れる」を使います。" }));
+    if (!est.tpl) kids.push(h("p", { class: "est-msg", text: "目標に近いものを選んでください。当てはまらなければ「自分で内訳を入れる」で項目と金額を並べてください。" }));
 
     const tpl = Estimate.TEMPLATES.find((t) => t.id === est.tpl);
     if (tpl && !est.result) {
       kids.push(...tpl.questions.map(questionEl).filter(Boolean));
       kids.push(h("div", { class: "est-actions" }, h("button", { type: "button", class: "btn primary", onclick: () => { est.result = tpl.calc(est.answers); renderEst(); } }, "計算する")));
     }
-    if (est.tpl === "ai" && !est.result) {
-      if (!Estimate.getKey()) {
-        kids.push(h("p", { class: "est-msg", text: "AIを使うには APIキーが必要です。画面のいちばん下の「AIの設定」で入れてください。テンプレートと「自分で内訳を入れる」はキーなしで使えます。" }));
-        kids.push(h("div", { class: "est-actions" }, h("button", { type: "button", class: "btn", onclick: () => { $("aiKey").scrollIntoView({ block: "center" }); $("aiKey").focus({ preventScroll: true }); } }, "AIの設定へ")));
-      } else if (!est.aiQs) {
-        kids.push(h("p", { class: "est-msg", text: "入力した目標をもとに、AIが金額に関わる質問を2〜4個作ります。" }));
-        if (!est.loading) kids.push(h("div", { class: "est-actions" }, h("button", { type: "button", class: "btn primary", onclick: () => runAi("questions") }, "AIに質問を作ってもらう")));
-      } else {
-        kids.push(...est.aiQs.map(questionEl).filter(Boolean));
-        if (!est.loading) kids.push(h("div", { class: "est-actions" },
-          h("button", { type: "button", class: "btn primary", onclick: () => runAi("estimate") }, "AIに計算してもらう"),
-          h("button", { type: "button", class: "btn ghost", onclick: () => runAi("questions") }, "質問を作り直す")));
-      }
-      if (est.loading) kids.push(h("div", { class: "est-actions" }, h("span", { class: "est-msg" }, h("span", { class: "spinner", "aria-hidden": "true" }), "AIが考えています…"),
-        h("button", { type: "button", class: "btn ghost", onclick: () => { if (est.ctrl) est.ctrl.abort(); } }, "やめる")));
-    }
+
     if (est.error) kids.push(h("p", { class: "est-err", role: "alert", text: est.error }));
 
     if (est.result) {
