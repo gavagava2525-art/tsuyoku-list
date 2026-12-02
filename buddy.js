@@ -1,4 +1,4 @@
-// 相棒キャラクター「ツヨ」：絵（SVG）、レベル、応援のセリフ。
+// 相棒キャラクター「ハヤテ」（月を背にした狼の剣士）：絵（SVG）、レベル、偉人の格言。
 // 経験値（XP）は貯金・ステップ・達成・毎日のアクセスでたまり、レベルが上がると見た目が育つ。
 (function () {
   "use strict";
@@ -14,144 +14,119 @@
     return { lv, xp, from, to, pct: Math.min(100, ((xp - from) / (to - from)) * 100), stage: stageOf(lv) };
   }
   const STAGES = [
-    { min: 1, key: 0, label: "たまご" },
-    { min: 2, key: 1, label: "ひよっこ" },
-    { min: 4, key: 2, label: "見習い" },
-    { min: 7, key: 3, label: "一人前" },
-    { min: 10, key: 4, label: "達人" },
+    { min: 1, key: 0, label: "子狼" },
+    { min: 2, key: 1, label: "若狼" },
+    { min: 4, key: 2, label: "狼剣士" },
+    { min: 7, key: 3, label: "狼将" },
+    { min: 10, key: 4, label: "白狼王" },
   ];
   function stageOf(lv) { let s = STAGES[0]; for (const x of STAGES) if (lv >= x.min) s = x; return s; }
 
   /* ---------- 絵 ---------- */
-  // 色はキャラクター固有（明るい・暗いどちらの背景でも同じ見た目）。
-  const C = { line: "#2A2230", body: "#FFD9A8", bodyGold: "#FFCF4A", cheek: "#FF9C9C", flame: "#FF7A2F", flameIn: "#FFD23F", band: "#2B45E0", cape: "#C42F28", egg: "#FFF4E0", shadow: "rgba(0,0,0,.12)" };
+  // 左右対称の形は右半分だけ書いて反転させる（中心 x=60）。
+  const mirror = (half) => half.concat(half.slice(1, -1).reverse().map(([x, y]) => [120 - x, y]));
+  const pts = (arr) => arr.map(([x, y]) => `${x},${y}`).join(" ");
+  const poly = (arr, fill, stroke, sw = 2) => `<polygon points="${pts(arr)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ""}/>`;
+  const flipX = (arr) => arr.map(([x, y]) => [120 - x, y]);
 
-  function flame(cx, top, s) {
-    // 頭の上の炎（闘志）
-    return `<path d="M${cx} ${top - 22 * s} C ${cx + 10 * s} ${top - 12 * s}, ${cx + 12 * s} ${top - 2 * s}, ${cx + 7 * s} ${top + 3 * s} C ${cx + 4 * s} ${top + 6 * s}, ${cx - 4 * s} ${top + 6 * s}, ${cx - 7 * s} ${top + 3 * s} C ${cx - 11 * s} ${top - 2 * s}, ${cx - 7 * s} ${top - 10 * s}, ${cx - 3 * s} ${top - 13 * s} C ${cx - 3 * s} ${top - 8 * s}, ${cx} ${top - 9 * s}, ${cx} ${top - 22 * s} Z" fill="${C.flame}" stroke="${C.line}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M${cx} ${top - 9 * s} C ${cx + 5 * s} ${top - 4 * s}, ${cx + 4 * s} ${top + 2 * s}, ${cx} ${top + 3 * s} C ${cx - 4 * s} ${top + 2 * s}, ${cx - 4 * s} ${top - 3 * s}, ${cx} ${top - 9 * s} Z" fill="${C.flameIn}"/>`;
-  }
+  const HEAD = mirror([[60, 30], [70, 31], [77, 27], [86, 6], [92, 34], [97, 50], [104, 62], [94, 64], [98, 72], [86, 76], [76, 88], [60, 94]]);
+  const MASK = mirror([[60, 54], [70, 56], [80, 64], [90, 66], [82, 74], [72, 86], [60, 90]]);
+  const EAR_R = [[79, 28], [86, 12], [89, 33]];
+  const EYE_R = [[64, 50], [79, 45], [76, 53], [67, 55]];
+  const BODY = mirror([[60, 92], [78, 90], [96, 100], [104, 121], [60, 121]]);
+  const CAPE = [[8, 121], [18, 96], [40, 86], [60, 98], [80, 86], [102, 96], [112, 121]];
+  const SCARF = [[40, 89], [80, 89], [86, 100], [34, 100]];
+  const SCARF_TAIL = [[82, 95], [112, 101], [106, 109], [84, 102]];
+  const PAULDRON_R = [[86, 98], [104, 103], [109, 119], [90, 117], [81, 106]];
 
-  function face(cx, cy, rx, mood) {
-    const ex = rx * 0.34, ey = cy;
-    let eyes;
-    if (mood === "happy") {
-      eyes = [-1, 1].map((d) => `<path d="M${cx + d * ex - 5} ${ey + 1} q5 -7 10 0" fill="none" stroke="${C.line}" stroke-width="2.6" stroke-linecap="round"/>`).join("");
-    } else {
-      eyes = [-1, 1].map((d) => `<ellipse cx="${cx + d * ex}" cy="${ey}" rx="3.6" ry="4.4" fill="${C.line}"/><circle cx="${cx + d * ex + 1.2}" cy="${ey - 1.6}" r="1.3" fill="#fff"/>`).join("");
-    }
-    const cheeks = [-1, 1].map((d) => `<ellipse cx="${cx + d * (ex + 7)}" cy="${ey + 8}" rx="4.5" ry="2.8" fill="${C.cheek}" opacity=".75"/>`).join("");
-    const mouth = mood === "happy"
-      ? `<path d="M${cx - 6} ${ey + 8} q6 9 12 0 z" fill="${C.line}"/>`
-      : mood === "worried"
-        ? `<path d="M${cx - 5} ${ey + 11} q5 -5 10 0" fill="none" stroke="${C.line}" stroke-width="2.2" stroke-linecap="round"/>`
-        : `<path d="M${cx - 5} ${ey + 8} q5 5 10 0" fill="none" stroke="${C.line}" stroke-width="2.2" stroke-linecap="round"/>`;
-    const sweat = mood === "worried" ? `<path d="M${cx + rx * 0.72} ${ey - 12} q5 8 0 11 q-5 -3 0 -11 z" fill="#7FC4FF" stroke="${C.line}" stroke-width="1.4"/>` : "";
-    return eyes + cheeks + mouth + sweat;
-  }
+  const PAL = [
+    // 毛, 影, マズル, 線, 目, 月
+    { fur: "#2B3245", shade: "#4A5470", muzzle: "#DCE3EF", line: "#0E1118", eye: "#5FD8FF", moon: "#F3E6C4" },
+    { fur: "#2B3245", shade: "#4A5470", muzzle: "#DCE3EF", line: "#0E1118", eye: "#5FD8FF", moon: "#F3E6C4" },
+    { fur: "#262C3D", shade: "#465071", muzzle: "#DCE3EF", line: "#0E1118", eye: "#FFC83D", moon: "#F3E6C4" },
+    { fur: "#1F2433", shade: "#414A68", muzzle: "#D4DCEA", line: "#0A0C12", eye: "#FF5A4A", moon: "#EAD7A8" },
+    { fur: "#E9EDF5", shade: "#B6C0D4", muzzle: "#FFFFFF", line: "#283048", eye: "#FFC21F", moon: "#FFD66B" },
+  ];
+  const RED = "#D6453D", STEEL = "#6E7789", GOLD = "#E2B13C";
 
-  function svg(stageKey, mood) {
-    const W = 120, ground = 110;
-    let g = `<ellipse cx="60" cy="${ground}" rx="${[22, 24, 30, 34, 36][stageKey]}" ry="5" fill="${C.shadow}"/>`;
-    if (stageKey === 0) {
-      // たまご：ひびの間から目がのぞく
-      const cy = ground - 34;
-      g += `<ellipse cx="60" cy="${cy}" rx="26" ry="33" fill="${C.egg}" stroke="${C.line}" stroke-width="2.5"/>`;
-      g += `<path d="M35 ${cy - 4} l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l3 3" fill="none" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round"/>`;
-      g += `<path d="M35 ${cy - 4} l7 -6 l7 6 l7 -6 l7 6 l7 -6 l7 6 l7 -6 l3 3 L85 ${cy + 6} L35 ${cy + 6} Z" fill="${C.body}" opacity=".55"/>`;
-      g += mood === "happy"
-        ? [-1, 1].map((d) => `<path d="M${60 + d * 9 - 4} ${cy + 3} q4 -5 8 0" fill="none" stroke="${C.line}" stroke-width="2.4" stroke-linecap="round"/>`).join("")
-        : [-1, 1].map((d) => `<ellipse cx="${60 + d * 9}" cy="${cy + 2}" rx="3" ry="3.6" fill="${C.line}"/>`).join("");
-      g += `<path d="M55 ${cy + 12} q5 4 10 0" fill="none" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>`;
-      return wrap(g, W);
+  function svg(stageKey) {
+    const k = Math.max(0, Math.min(4, stageKey | 0));
+    const c = PAL[k];
+    const scale = [0.74, 0.85, 0.94, 1, 1][k];
+    let g = "";
+    // 月
+    g += `<circle cx="60" cy="50" r="46" fill="${c.moon}"/>`;
+    if (k === 4) g += `<circle cx="60" cy="50" r="53" fill="none" stroke="${GOLD}" stroke-width="2.5" stroke-dasharray="3 6"/>`;
+    // 刀（狼剣士から）：背中に背負う
+    if (k >= 2) {
+      g += `<line x1="100" y1="116" x2="26" y2="42" stroke="#151923" stroke-width="7" stroke-linecap="round"/>`;
+      g += `<line x1="26" y1="42" x2="11" y2="27" stroke="${k === 4 ? GOLD : RED}" stroke-width="6" stroke-linecap="round"/>`;
+      g += `<line x1="22" y1="38" x2="15" y2="31" stroke="#151923" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+      g += `<circle cx="26" cy="42" r="5" fill="${GOLD}" stroke="${c.line}" stroke-width="1.5"/>`;
     }
-    const rx = [0, 25, 31, 35, 36][stageKey], ry = [0, 22, 27, 31, 32][stageKey];
-    const cx = 60, cy = ground - ry - 1;
-    const bodyFill = stageKey === 4 ? C.bodyGold : C.body;
-    if (stageKey === 4) {
-      // 達人：後ろに光の輪
-      g = `<circle cx="60" cy="${cy - 4}" r="52" fill="none" stroke="${C.flameIn}" stroke-width="3" stroke-dasharray="4 7" opacity=".9"/>` + g;
-    }
-    if (stageKey >= 3) {
-      // マント
-      g += `<path d="M${cx - rx * 0.7} ${cy - ry * 0.45} C ${cx - rx - 14} ${cy + ry * 0.4}, ${cx - rx - 6} ${ground - 2}, ${cx - rx + 6} ${ground - 3} L ${cx + rx - 6} ${ground - 3} C ${cx + rx + 6} ${ground - 2}, ${cx + rx + 14} ${cy + ry * 0.4}, ${cx + rx * 0.7} ${cy - ry * 0.45} Z" fill="${C.cape}" stroke="${C.line}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    }
-    // 足
-    g += [-1, 1].map((d) => `<ellipse cx="${cx + d * rx * 0.45}" cy="${ground - 2}" rx="${rx * 0.22}" ry="5" fill="${bodyFill}" stroke="${C.line}" stroke-width="2.2"/>`).join("");
+    // マント（狼将から）
+    if (k >= 3) g += poly(CAPE, k === 4 ? "#7A1C18" : "#8E1F1B", c.line);
     // 体
-    g += flame(cx, cy - ry + 3, [0, 0.75, 0.95, 1.15, 1.25][stageKey]);
-    g += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${bodyFill}" stroke="${C.line}" stroke-width="2.6"/>`;
-    // 腕（見習い以上）：右腕はガッツポーズ
-    if (stageKey >= 2) {
-      g += `<ellipse cx="${cx - rx - 2}" cy="${cy + 6}" rx="6" ry="8" fill="${bodyFill}" stroke="${C.line}" stroke-width="2.2" transform="rotate(20 ${cx - rx - 2} ${cy + 6})"/>`;
-      g += `<ellipse cx="${cx + rx + 3}" cy="${cy - 8}" rx="6.5" ry="9" fill="${bodyFill}" stroke="${C.line}" stroke-width="2.2" transform="rotate(-25 ${cx + rx + 3} ${cy - 8})"/>`;
+    g += poly(BODY, c.fur, c.line);
+    // よろいの肩（狼剣士から）
+    if (k >= 2) {
+      const plate = k === 4 ? GOLD : STEEL;
+      g += poly(PAULDRON_R, plate, c.line) + poly(flipX(PAULDRON_R), plate, c.line);
     }
-    // はちまき（見習い以上）
-    if (stageKey >= 2) {
-      const by = cy - ry * 0.52;
-      g += `<path d="M${cx - rx * 0.86} ${by + 2} Q ${cx} ${by - 6} ${cx + rx * 0.86} ${by + 2} L ${cx + rx * 0.9} ${by + 9} Q ${cx} ${by + 1} ${cx - rx * 0.9} ${by + 9} Z" fill="${C.band}" stroke="${C.line}" stroke-width="1.8"/>`;
-      g += `<path d="M${cx + rx * 0.85} ${by + 4} l12 -6 l-3 8 l9 1 l-14 4 z" fill="${C.band}" stroke="${C.line}" stroke-width="1.6" stroke-linejoin="round"/>`;
-    }
-    g += face(cx, cy + (stageKey >= 2 ? 3 : 0), rx, mood);
-    if (stageKey === 4) {
-      g += [[16, 30], [102, 22], [98, 70], [20, 74]].map(([x, y]) => `<path d="M${x} ${y - 6} l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 z" fill="${C.flameIn}"/>`).join("");
-    }
-    return wrap(g, W);
-  }
-  const wrap = (inner, W) => `<svg viewBox="0 0 ${W} 120" role="img" aria-hidden="true" focusable="false"><g class="buddy-body">${inner}</g></svg>`;
+    // マフラー（若狼から）
+    if (k >= 1) g += poly(SCARF_TAIL, RED, c.line) + poly(SCARF, RED, c.line);
+    // 頭
+    g += poly(HEAD, c.fur, c.line, 2.4);
+    g += poly(EAR_R, c.shade) + poly(flipX(EAR_R), c.shade);
+    g += poly(MASK, c.muzzle);
+    // まゆの線
+    g += `<path d="M63 47 L80 41 M57 47 L40 41" stroke="${c.shade}" stroke-width="2.5" stroke-linecap="round"/>`;
+    // 目（鋭く光る）
+    g += poly(EYE_R, c.eye, c.line, 1.5) + poly(flipX(EYE_R), c.eye, c.line, 1.5);
+    g += `<path d="M72 47 L71 54 M48 47 L49 54" stroke="${c.line}" stroke-width="2" stroke-linecap="round"/>`;
+    // 鼻と口
+    g += poly([[55, 70], [65, 70], [60, 76]], c.line);
+    g += `<path d="M60 76 L60 80 M52 83 L60 80 L68 83" fill="none" stroke="${c.line}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // ひたいの印（狼剣士から）
+    if (k >= 2) g += poly([[60, 34], [63.5, 40], [60, 46], [56.5, 40]], k === 4 ? GOLD : RED, c.line, 1.2);
+    // 傷あと（狼将から）
+    if (k >= 3) g += `<path d="M41 38 L52 60" stroke="${k === 4 ? "#9AA4BA" : "#C9D3E6"}" stroke-width="2.2" stroke-linecap="round"/>`;
+    // 白狼王：光の粒
+    if (k === 4) g += [[14, 18], [106, 14], [110, 60], [10, 66]].map(([x, y]) => `<path d="M${x} ${y - 6} l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 z" fill="${GOLD}"/>`).join("");
 
-  /* ---------- セリフ ---------- */
-  const DAY = 86400000;
-  const short = (t) => { t = String(t || ""); return t.length > 16 ? t.slice(0, 15) + "…" : t; };
-  const yen = (n) => Math.round(n).toLocaleString("ja-JP") + "円";
-  const deadlineMs = (g) => new Date(g.deadline + "T23:59:59").getTime();
-  const savedOf = (g) => (g.deposits || []).reduce((s, d) => s + (Number(d.a) || 0), 0);
-
-  // その時の状況に合ったセリフの候補を、優先度の高い順に返す。{ text, mood }
-  function cheers(goals, st) {
-    const now = Date.now();
-    const out = [];
-    const active = goals.filter((g) => !g.done);
-    if (!goals.length) out.push({ text: `はじめまして！ぼく${st.name}。目標をひとつ決めたら、いっしょに強くなろう！`, mood: "happy" });
-    for (const g of active) {
-      const left = deadlineMs(g) - now;
-      if (left < 0) out.push({ text: `「${short(g.title)}」の期限が過ぎちゃった…。期限をのばして、もう一回いこう！`, mood: "worried" });
-      else if (left <= 7 * DAY) out.push({ text: `「${short(g.title)}」まであと${Math.floor(left / DAY)}日！ラストスパートだ！`, mood: "normal" });
-    }
-    for (const g of active) {
-      if (!g.target || deadlineMs(g) < now) continue;
-      const saved = savedOf(g);
-      if (saved >= g.target) { out.push({ text: `「${short(g.title)}」のお金、もう貯まってる！すごい！`, mood: "happy" }); continue; }
-      const start = g.createdAt || now, total = Math.max(DAY, deadlineMs(g) - start);
-      const expected = g.target * Math.min(1, Math.max(0, (now - start) / total));
-      if (saved + 1000 < expected) out.push({ text: `「${short(g.title)}」の貯金、予定より${yen(expected - saved)}遅れてるよ。今日すこしだけ入れてみない？`, mood: "worried" });
-      else if (saved > 0) out.push({ text: `「${short(g.title)}」の貯金、いいペース！その調子！`, mood: "happy" });
-    }
-    for (const g of active) {
-      const next = (g.steps || []).find((s) => !s.d);
-      if (next) out.push({ text: `「${short(g.title)}」の次の一歩は「${short(next.t)}」だね。今日やれそう？`, mood: "normal" });
-    }
-    if (st.streak >= 2) out.push({ text: `${st.streak}日連続で来てくれてる！続けるのがいちばん強い！`, mood: "happy" });
-    const generic = [
-      "昨日の自分より、ちょっとだけ強くなろう。",
-      "小さな一歩も、一歩は一歩！",
-      "迷ったら「なぜやる？」を読み返してみて。",
-      "今日できることを、ひとつだけやろう。",
-      "きみが頑張るほど、ぼくも大きくなるよ！",
-      "休むのも作戦のうち。また明日いこう！",
-    ];
-    for (const t of generic) out.push({ text: t, mood: "normal" });
-    return out;
+    return `<svg viewBox="0 0 120 122" role="img" aria-hidden="true" focusable="false"><g class="buddy-body" transform="translate(60 121) scale(${scale}) translate(-60 -121)">${g}</g></svg>`;
   }
 
-  const REACT = {
-    deposit: (v) => ({ text: `ナイス貯金！${yen(v)}ぶん強くなった！`, mood: "happy" }),
-    step: () => ({ text: "ひとつクリア！その調子！", mood: "happy" }),
-    add: () => ({ text: "新しい目標だね！いっしょにがんばろう！", mood: "happy" }),
-    done: (t) => ({ text: `やったー！！「${short(t)}」達成！！`, mood: "happy" }),
-    levelUp: (lv, st) => ({ text: `レベル${lv}になった！${st.label === "たまご" ? "" : `「${st.label}」に育ったよ！`}`, mood: "happy" }),
-    daily: (n) => ({ text: n >= 2 ? `おかえり！${n}日連続だね！` : "おかえり！今日もいっしょにがんばろう！", mood: "happy" }),
-  };
+  /* ---------- 偉人の格言 ---------- */
+  const QUOTES = [
+    { t: "千里の行も足下に始まる。", who: "老子" },
+    { t: "為せば成る、為さねば成らぬ何事も。成らぬは人の為さぬなりけり。", who: "上杉鷹山" },
+    { t: "千日の稽古を鍛とし、万日の稽古を錬とす。", who: "宮本武蔵『五輪書』" },
+    { t: "今日は昨日の我に勝ち、明日は下手に勝ち、後は上手に勝つ。", who: "宮本武蔵『五輪書』" },
+    { t: "初心忘るべからず。", who: "世阿弥『花鏡』" },
+    { t: "志を立てて以て万事の源と為す。", who: "吉田松陰" },
+    { t: "至誠にして動かざる者は、未だ之れ有らざるなり。", who: "孟子" },
+    { t: "過ちて改めざる、是れを過ちと謂う。", who: "孔子『論語』" },
+    { t: "速やかならんと欲すれば、則ち達せず。", who: "孔子『論語』" },
+    { t: "学びて時に之を習う、亦説ばしからずや。", who: "孔子『論語』" },
+    { t: "志有る者は、事竟に成る。", who: "光武帝『後漢書』" },
+    { t: "先ず隗より始めよ。", who: "郭隗『戦国策』" },
+    { t: "天は自ら助くる者を助く。", who: "サミュエル・スマイルズ『自助論』" },
+    { t: "少年よ、大志を抱け。", who: "ウィリアム・S・クラーク" },
+    { t: "我以外皆我師。", who: "吉川英治" },
+    { t: "天才とは、1%のひらめきと99%の努力である。", who: "トーマス・エジソン" },
+    { t: "知るだけでは足りない、用いなければ。望むだけでは足りない、行わなければ。", who: "ゲーテ" },
+    { t: "人生は自転車に乗るようなもの。バランスを保つには、走り続けなければならない。", who: "アルベルト・アインシュタイン" },
+    { t: "チャンスは、準備のできた心にだけ訪れる。", who: "ルイ・パスツール" },
+    { t: "やってみなはれ。", who: "鳥井信治郎" },
+    { t: "Stay hungry, stay foolish.（ハングリーであれ、愚かであれ）", who: "スティーブ・ジョブズ" },
+  ];
+  // ランダムな順番で格言を返す
+  function shuffledQuotes() {
+    const a = QUOTES.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
 
-  window.Buddy = { levelInfo, svg, cheers, REACT, STAGES };
+  window.Buddy = { levelInfo, svg, shuffledQuotes, STAGES, DEFAULT_NAME: "ハヤテ" };
 })();

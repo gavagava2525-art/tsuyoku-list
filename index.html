@@ -155,6 +155,65 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .detail-bar .btn { font-weight: 700; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 
+/* detail view */
+.dv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.dv > * { min-width: 0; }
+.dv-hero, .dv-sec, .dv-actions { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.dv-title { font-size: 21px; line-height: 1.4; font-weight: 700; overflow-wrap: anywhere; word-break: normal; }
+.dv-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.dv-count b { font-family: var(--font-display); font-weight: 400; font-size: 56px; line-height: 1; letter-spacing: -.01em; }
+.dv-cap, .dv-unit { font-size: 14px; font-weight: 700; color: var(--muted); }
+.dv-hms { flex-basis: 100%; color: var(--muted); font-size: 15px; }
+.dv.s-crit .dv-count b, .dv.s-over .dv-count b { color: var(--crit); }
+.dv.s-warn .dv-count b { color: var(--warn); }
+.dv-count.done { align-items: center; gap: 12px; color: var(--gold); font-weight: 700; }
+.dv-count.done .stamp { margin: 0; }
+.dv-date { font-size: 13px; color: var(--muted); }
+.dv-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dv-sec-head h3 { font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.dv-sec-head .btn { padding: 2px 8px; }
+.dv-why { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.dv-muted { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.dv-good { margin: 0; color: var(--good); font-weight: 700; }
+.dv-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.dv-amount strong { font-size: 26px; font-weight: 700; }
+.dv-amount span { color: var(--muted); font-size: 15px; }
+.dv-amount em { font-style: normal; margin-left: auto; font-weight: 700; color: var(--accent); }
+.dv-amount.met em { color: var(--good); }
+.bar.met i { background: var(--good); }
+.dv-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.dv-cell { background: var(--sunken); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
+.dv-cell span { font-size: 11px; color: var(--muted); }
+.dv-cell strong { font-size: 15px; overflow-wrap: anywhere; }
+.dv-deposit { display: grid; gap: 8px; }
+.ied-name { resize: none; line-height: 1.45; display: block; }
+.dv-deposit input, .dv-add input, .ied input, .ied textarea { font-size: 16px; width: 100%; min-width: 0; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.dv-deposit input, .ied-amt { font-family: var(--font-num); }
+.dv-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dv-row2 .btn { padding-inline: 8px; }
+.btn.block { width: 100%; }
+.btn.big { padding-block: 14px; font-size: 17px; }
+.dv-link { justify-self: start; padding-inline: 0; }
+.dv-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; font-size: 14px; }
+.dv-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dv-list li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.dv-list li .num { white-space: nowrap; }
+.dv-list li.total { font-weight: 700; border-bottom: 0; }
+.dv-list .neg { color: var(--crit); }
+.ied { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ied-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.ied-amt { text-align: right; }
+.dv-total { display: flex; justify-content: space-between; font-weight: 700; }
+.dv-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.dv-steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 6px 0; }
+.dv-steps input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.dv-steps label { overflow-wrap: anywhere; cursor: pointer; line-height: 1.5; }
+.dv-steps li.done label { color: var(--muted); text-decoration: line-through; }
+.dv-steps .x { padding: 0 6px; opacity: .6; }
+.dv-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.dv-actions .confirm { display: grid; gap: 8px; color: var(--crit); font-size: 14px; }
+.dv.pop .dv-hero { animation: pop .6s ease; }
+
 /* buddy */
 .buddy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
 .buddy-art { width: 96px; height: 96px; border: 0; background: transparent; padding: 0; cursor: pointer; }
@@ -173,7 +232,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .buddy-xp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 11px; color: var(--muted); }
 .buddy-xp .bar { height: 6px; }
 .buddy-xp .bar i { background: var(--gold); }
-.bubble { position: relative; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.bubble blockquote { margin: 0; font-weight: 700; }
+.bubble figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); text-align: right; }
+.bubble { margin: 0; position: relative; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .bubble::before { content: ""; position: absolute; left: -7px; top: 14px; width: 12px; height: 12px; background: var(--sunken); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
 .toast { position: fixed; z-index: 20; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center;
@@ -300,7 +361,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .goal .items-ed input { background: var(--sunken); }
 .tip { background: var(--accent-soft); color: var(--ink); border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
 .tip b { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .goal.pop, .buddy-body, .buddy-art.jump .buddy-body, .toast { animation: none; } .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dv.pop .dv-hero, .goal.pop, .buddy-body, .buddy-art.jump .buddy-body, .toast { animation: none; } .bar i { transition: none; } }
 </style>
 
 </head>
@@ -317,16 +378,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
   <section class="buddy" id="buddy" aria-label="相棒"></section>
 
-  <section class="summary" aria-label="まとめ">
-    <div class="stat"><span class="label">進行中</span><span class="value num" id="sActive">–</span><span class="sub" id="sActiveSub">&nbsp;</span></div>
-    <div class="stat"><span class="label">達成</span><span class="value num" id="sDone">–</span><span class="sub" id="sDoneSub">&nbsp;</span></div>
-    <div class="stat"><span class="label">貯金の合計</span><span class="value num" id="sSaved">–</span><span class="sub" id="sSavedSub">&nbsp;</span></div>
-    <div class="stat"><span class="label">次の期限</span><span class="value num" id="sNext">–</span><span class="sub" id="sNextSub">&nbsp;</span></div>
-  </section>
 
   <div id="installTip" class="tip" hidden><b>iPhoneのアプリにする：</b>Safariの共有ボタン（□に↑）→「ホーム画面に追加」。ホーム画面から開くと全画面で使えて、オフラインでも動きます。</div>
-
-  <div id="remind" class="remind" hidden></div>
 
   <div id="notice" class="notice" hidden></div>
 
@@ -475,54 +528,55 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
   /* ---------- buddy (相棒) ---------- */
   const BUDDY_KEY = "tsuyoku-buddy-v1";
-  let buddy = { name: "ツヨ", xp: 0, streak: 0, lastDay: "" };
-  let cheerList = [], cheerIdx = 0, editingName = false;
-  function loadBuddy() { try { const v = JSON.parse(localStorage.getItem(BUDDY_KEY) || "null"); if (v && typeof v === "object") buddy = { ...buddy, ...v }; } catch (e) {} }
+  let buddy = { name: Buddy.DEFAULT_NAME, xp: 0, streak: 0, lastDay: "" };
+  let quotes = Buddy.shuffledQuotes(), quoteIdx = 0, editingName = false;
+  function loadBuddy() {
+    try { const v = JSON.parse(localStorage.getItem(BUDDY_KEY) || "null"); if (v && typeof v === "object") buddy = { ...buddy, ...v }; } catch (e) {}
+    if (buddy.name === "ツヨ") { buddy.name = Buddy.DEFAULT_NAME; saveBuddy(); }
+  }
   function saveBuddy() { try { localStorage.setItem(BUDDY_KEY, JSON.stringify(buddy)); } catch (e) {} }
-  // XPを足す（マイナスもあり）。レベルが上がったら知らせる。
-  function award(points, reaction) {
+  // XPを足す（マイナスもあり）。レベルが上がったときだけ知らせる。
+  function award(points) {
     const before = Buddy.levelInfo(buddy.xp).lv;
     buddy.xp = Math.max(0, Math.round(buddy.xp + points));
     saveBuddy();
     const info = Buddy.levelInfo(buddy.xp);
-    if (info.lv > before) toast(Buddy.REACT.levelUp(info.lv, info.stage), true);
-    else if (reaction) toast(reaction);
+    if (info.lv > before) toast(`レベル${info.lv}に上がった！${info.lv === info.stage.min ? `「${info.stage.label}」に成長した。` : ""}`);
     renderBuddy();
   }
   function dailyVisit() {
     const today = todayStr(), yesterday = todayStr(-1);
-    if (buddy.lastDay === today) return null;
+    if (buddy.lastDay === today) return false;
     buddy.streak = buddy.lastDay === yesterday ? (buddy.streak || 0) + 1 : 1;
     buddy.lastDay = today;
     saveBuddy();
-    return buddy.streak;
+    return true;
   }
   let toastTimer = null;
-  function toast(r, lvup) {
+  function toast(text) {
     const info = Buddy.levelInfo(buddy.xp);
     const host = $("toastHost");
-    const el = h("div", { class: "toast" + (lvup ? " lvup" : ""), role: "status" }, h("p", { text: r.text }));
-    el.insertAdjacentHTML("afterbegin", Buddy.svg(info.stage.key, r.mood));
+    const el = h("div", { class: "toast lvup", role: "status" }, h("p", { text }));
+    el.insertAdjacentHTML("afterbegin", Buddy.svg(info.stage.key));
     host.replaceChildren(el);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => host.replaceChildren(), lvup ? 4500 : 3200);
+    toastTimer = setTimeout(() => host.replaceChildren(), 4500);
     el.addEventListener("click", () => host.replaceChildren());
   }
   function renderBuddy() {
     const box = $("buddy");
     if (!box) return;
     const info = Buddy.levelInfo(buddy.xp);
-    if (!cheerList.length) { cheerList = Buddy.cheers(goals, buddy); cheerIdx = 0; }
-    const c = cheerList[cheerIdx % cheerList.length];
-    const art = h("button", { type: "button", class: "buddy-art", "aria-label": `${buddy.name}に話しかける`, onclick: () => {
-      cheerIdx = (cheerIdx + 1) % cheerList.length; renderBuddy();
+    const q = quotes[quoteIdx % quotes.length];
+    const art = h("button", { type: "button", class: "buddy-art", "aria-label": "次の言葉を聞く", onclick: () => {
+      quoteIdx = (quoteIdx + 1) % quotes.length; renderBuddy();
       const a = $("buddy").querySelector(".buddy-art"); if (a) { a.classList.add("jump"); setTimeout(() => a.classList.remove("jump"), 600); }
     } });
-    art.innerHTML = Buddy.svg(info.stage.key, c.mood);
+    art.innerHTML = Buddy.svg(info.stage.key);
     let nameRow;
     if (editingName) {
       const inp = h("input", { type: "text", id: "buddyName", maxlength: "12", value: buddy.name, "aria-label": "相棒の名前" });
-      const done = () => { const v = inp.value.trim(); if (v) { buddy.name = v; saveBuddy(); } editingName = false; cheerList = []; renderBuddy(); };
+      const done = () => { const v = inp.value.trim(); if (v) { buddy.name = v; saveBuddy(); } editingName = false; renderBuddy(); };
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); done(); } });
       nameRow = h("div", { class: "buddy-name" }, inp, h("button", { type: "button", class: "btn", onclick: done }, "決定"));
       setTimeout(() => inp.focus(), 0);
@@ -536,13 +590,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       h("div", { class: "buddy-xp" },
         h("div", { class: "bar", role: "progressbar", "aria-label": "次のレベルまで", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(info.pct)) }, h("i", { style: `width:${info.pct}%` })),
         h("span", { class: "num", text: `次のLvまで ${info.to - info.xp}` })),
-      h("div", { class: "bubble", "aria-live": "polite", text: c.text })));
+      h("figure", { class: "bubble", "aria-live": "polite" }, h("blockquote", { text: q.t }), h("figcaption", { text: "— " + q.who }))));
   }
 
   function reminders() {
     const now = Date.now();
     const soon = goals.filter((g) => !g.done && deadlineMs(g) - now <= 7 * DAY).sort((a, b) => deadlineMs(a) - deadlineMs(b));
     const box = $("remind");
+    if (!box) return;
     if (!soon.length) { box.hidden = true; return; }
     box.replaceChildren(h("strong", { text: "期限が近い目標" }), h("ul", null, soon.map((g) => {
       const left = deadlineMs(g) - now;
@@ -558,8 +613,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     loadBuddy();
     setSaveNote("ok", "このiPhoneに自動保存");
     ready = true; render(); reminders();
-    const streak = dailyVisit();
-    if (streak) award(5, Buddy.REACT.daily(streak));
+    if (dailyVisit()) award(5);
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
     const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     $("installTip").hidden = standalone;
@@ -590,7 +644,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       if (obj && obj.buddy && typeof obj.buddy === "object" && Number(obj.buddy.xp) > buddy.xp) {
         buddy = { ...buddy, name: String(obj.buddy.name || buddy.name).slice(0, 12), xp: Math.max(0, Number(obj.buddy.xp) || 0) }; saveBuddy();
       }
-      cheerList = []; render(); reminders();
+      render(); reminders();
       $("backupMsg").textContent = `${valid.length}件の目標を読み込みました。`;
     } catch (e) { $("backupMsg").textContent = "読み込めませんでした。このアプリで書き出したファイルを選んでください。"; }
   }
@@ -751,7 +805,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const isNew = !editingId;
     closeForm();
     try { await store.save(g); } catch (e) {}
-    if (isNew) award(10, Buddy.REACT.add());
+    if (isNew) award(10);
   });
 
   /* ---------- tabs ---------- */
@@ -790,143 +844,138 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   }
 
   function renderSummary() {
-    const active = goals.filter((g) => !g.done), done = goals.filter((g) => g.done);
-    $("sActive").textContent = active.length;
-    const over = active.filter((g) => deadlineMs(g) < Date.now()).length;
-    $("sActiveSub").textContent = over ? `期限切れ ${over}件` : active.length ? "期限内" : "目標を追加しよう";
-    $("sDone").textContent = done.length;
-    $("sDoneSub").textContent = goals.length ? `達成率 ${Math.round(done.length / goals.length * 100)}%` : " ";
-    const withMoney = active.filter((g) => g.target);
-    const saved = withMoney.reduce((s, g) => s + Math.min(savedOf(g), g.target), 0);
-    const target = withMoney.reduce((s, g) => s + g.target, 0);
-    $("sSaved").textContent = yen(saved);
-    $("sSavedSub").textContent = target ? `目標 ${yen(target)} の ${Math.round(saved / target * 100)}%` : "お金が必要な目標なし";
-    const next = active.filter((g) => deadlineMs(g) >= Date.now()).sort((a, b) => deadlineMs(a) - deadlineMs(b))[0];
-    if (next) {
-      const d = Math.floor((deadlineMs(next) - Date.now()) / DAY);
-      $("sNext").textContent = d === 0 ? "今日" : `${d}日`;
-      $("sNextSub").textContent = next.title;
-    } else { $("sNext").textContent = "–"; $("sNextSub").textContent = " "; }
-    $("cActive").textContent = active.length; $("cDone").textContent = done.length; $("cAll").textContent = goals.length;
+    const active = goals.filter((g) => !g.done).length, done = goals.filter((g) => g.done).length;
+    $("cActive").textContent = active; $("cDone").textContent = done; $("cAll").textContent = goals.length;
   }
 
-  function moneyBlock(g, now) {
+  /* ---------- detail view (one goal) ---------- */
+  function sec(title, extra, ...kids) {
+    return h("section", { class: "dv-sec" }, h("div", { class: "dv-sec-head" }, h("h3", { text: title }), extra || null), ...kids);
+  }
+
+  function moneySection(g, now) {
     if (!g.target) {
       if (g.done) return null;
-      return h("div", { class: "money" }, h("div", { class: "money-top" }, h("span", { class: "section-label", text: "必要なお金" }),
-        h("button", { type: "button", class: "btn", onclick: () => openForm(g, { estimate: true }) }, "必要なお金を計算する")));
+      return sec("必要なお金", null,
+        h("p", { class: "dv-muted", text: "まだ決めていません。質問に答えると目安を計算できます。" }),
+        h("button", { type: "button", class: "btn primary block", onclick: () => openForm(g, { estimate: true }) }, "必要なお金を計算する"));
     }
     const saved = savedOf(g), remain = Math.max(0, g.target - saved);
     const pct = Math.max(0, Math.min(100, saved / g.target * 100));
     const met = remain === 0;
     const daysLeft = Math.max(1, Math.ceil((deadlineMs(g) - now) / DAY));
     const overdue = deadlineMs(g) < now;
-    const pace = met
-      ? [h("span", null, "必要なお金は ", h("strong", { text: "貯まりました ✓" }))]
-      : g.done ? [h("span", null, "残り ", h("strong", { text: yen(remain) }))]
-      : overdue ? [h("span", null, "残り ", h("strong", { text: yen(remain) })), h("span", { text: "期限を延ばすか計画を見直そう" })]
-      : [
-          h("span", null, "あと ", h("strong", { text: yen(remain) })),
-          h("span", null, "1日 ", h("strong", { text: yen(Math.ceil(remain / daysLeft)) })),
-          h("span", null, "1か月 ", h("strong", { text: yen(Math.ceil(remain / Math.max(1, daysLeft / 30.4))) })),
-        ];
-    const inputId = "dep-" + g.id;
-    const amt = h("input", { id: inputId, type: "number", inputmode: "numeric", step: "1", placeholder: "金額（円）", "aria-label": "貯金した金額" });
+    const cell = (label, value) => h("div", { class: "dv-cell" }, h("span", { text: label }), h("strong", { class: "num", text: value }));
+    const pace = met ? h("p", { class: "dv-good", text: "必要なお金は貯まりました ✓" })
+      : (g.done || overdue) ? h("div", { class: "dv-cells" }, cell("あと", yen(remain)))
+      : h("div", { class: "dv-cells" }, cell("あと", yen(remain)), cell("1日あたり", yen(Math.ceil(remain / daysLeft))), cell("1か月あたり", yen(Math.ceil(remain / Math.max(1, daysLeft / 30.4)))));
+    const amt = h("input", { id: "dep-" + g.id, type: "number", inputmode: "numeric", min: "1", step: "1", placeholder: "金額（円）", "aria-label": "金額（円）" });
     const record = async (sign) => {
       const v = Math.round(Number(amt.value));
       if (!v || !Number.isFinite(v) || v <= 0) { amt.focus(); return; }
       await mutate(g.id, (x) => { x.deposits = (x.deposits || []).concat({ a: sign * v, t: Date.now(), n: "" }).slice(-200); });
-      if (sign > 0) award(10 + Math.min(20, Math.floor(v / 5000)), Buddy.REACT.deposit(v));
+      if (sign > 0) award(10 + Math.min(20, Math.floor(v / 5000)));
     };
     amt.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); record(1); } });
     const histOpen = ui.history.has(g.id);
     const deps = (g.deposits || []).slice().reverse();
-    return h("div", { class: "money" + (met ? " met" : "") },
-      h("div", { class: "money-top" },
-        h("span", { class: "section-label", text: "必要なお金" }),
-        h("span", { class: "money-amt" }, yen(saved), h("span", null, ` / ${yen(g.target)}（${Math.floor(pct)}%）`))),
-      h("div", { class: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pct)) }, h("i", { style: `width:${pct}%` })),
-      h("div", { class: "pace" }, pace),
-      g.done ? null : h("div", { class: "deposit" },
-        amt,
-        h("button", { type: "button", class: "btn primary", onclick: () => record(1) }, "貯金を記録"),
-        h("button", { type: "button", class: "btn", onclick: () => record(-1) }, "使った・引き出した"),
-        deps.length ? h("button", { type: "button", class: "btn ghost", "aria-expanded": String(histOpen), onclick: () => { histOpen ? ui.history.delete(g.id) : ui.history.add(g.id); render(); } }, histOpen ? "履歴を閉じる" : `履歴（${deps.length}）`) : null),
-      itemsBlock(g),
-      histOpen && deps.length ? h("ul", { class: "history" }, deps.map((d) =>
-        h("li", null, h("span", { text: `${new Date(d.t).toLocaleDateString("ja-JP")}${d.n ? "　" + d.n : ""}` }), h("span", { class: "num" + (d.a < 0 ? " neg" : ""), text: (d.a < 0 ? "−" : "+") + yen(Math.abs(d.a)) })))) : null
-    );
+    return sec("お金", null,
+      h("div", { class: "dv-amount" + (met ? " met" : "") },
+        h("strong", { class: "num", text: yen(saved) }), h("span", { class: "num", text: `/ ${yen(g.target)}` }), h("em", { class: "num", text: `${Math.floor(pct)}%` })),
+      h("div", { class: "bar" + (met ? " met" : ""), role: "progressbar", "aria-label": "貯金の進み具合", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(pct)) }, h("i", { style: `width:${pct}%` })),
+      pace,
+      g.done ? null : h("div", { class: "dv-deposit" }, amt,
+        h("div", { class: "dv-row2" },
+          h("button", { type: "button", class: "btn primary", onclick: () => record(1) }, "貯金を記録"),
+          h("button", { type: "button", class: "btn", onclick: () => record(-1) }, "使った"))),
+      deps.length ? h("button", { type: "button", class: "btn ghost dv-link", "aria-expanded": String(histOpen), onclick: () => { histOpen ? ui.history.delete(g.id) : ui.history.add(g.id); render(); } }, histOpen ? "履歴を閉じる" : `記録の履歴（${deps.length}件）`) : null,
+      histOpen && deps.length ? h("ul", { class: "dv-list" }, deps.map((d) =>
+        h("li", null, h("span", { text: `${new Date(d.t).toLocaleDateString("ja-JP")}${d.n ? "　" + d.n : ""}` }), h("span", { class: "num" + (d.a < 0 ? " neg" : ""), text: (d.a < 0 ? "−" : "+") + yen(Math.abs(d.a)) })))) : null);
   }
 
-  function itemsBlock(g) {
+  function itemsSection(g) {
+    if (!g.target && !(g.items || []).length) return null;
     const items = g.items || [];
-    const open = ui.items.has(g.id);
-    const toggle = h("button", { type: "button", class: "btn ghost", "aria-expanded": String(open), onclick: () => { if (open) { ui.items.delete(g.id); delete ui.drafts[g.id]; } else ui.items.add(g.id); render(); } },
-      open ? "内訳を閉じる" : items.length ? `内訳（${items.length}項目）` : "内訳を作る");
-    if (!open) return h("div", null, toggle);
+    const editing = ui.items.has(g.id);
+    if (!editing) {
+      return sec("内訳", h("button", { type: "button", class: "btn ghost", onclick: () => { ui.items.add(g.id); render(); } }, items.length ? "編集" : "作る"),
+        items.length
+          ? h("ul", { class: "dv-list items" }, items.map((it) => h("li", null, h("span", { text: it.n }), h("span", { class: "num", text: yen(it.a) }))),
+              h("li", { class: "total" }, h("span", { text: "合計" }), h("span", { class: "num", text: yen(sumItems(items)) })))
+          : h("p", { class: "dv-muted", text: "何にいくらかかるかを項目ごとに書いておくと、計画が立てやすくなります。" }));
+    }
     const work = ui.drafts[g.id] || (ui.drafts[g.id] = items.length ? items.map((x) => ({ ...x })) : [{ n: "", a: g.target || 0 }]);
-    const save = (list) => mutate(g.id, (x) => {
-      x.items = list.filter((it) => it.n || it.a).map((it) => ({ n: it.n || "その他", a: Math.max(0, Math.round(Number(it.a) || 0)) }));
-      if (x.items.length) x.target = sumItems(x.items) || null;
-    });
-    return h("div", null, toggle, itemsEditor(work, (list) => save(list), { totalLabel: "合計（＝必要なお金）" }));
+    const totalEl = h("span", { class: "num", text: yen(sumItems(work)) });
+    const finish = () => {
+      const clean = work.filter((it) => it.n || it.a).map((it) => ({ n: it.n || "その他", a: Math.max(0, Math.round(Number(it.a) || 0)) }));
+      ui.items.delete(g.id); delete ui.drafts[g.id];
+      mutate(g.id, (x) => { x.items = clean; if (clean.length) x.target = sumItems(clean) || null; });
+    };
+    const rows = work.map((it, i) => h("div", { class: "ied" },
+      h("textarea", { class: "ied-name", rows: it.n.length > 14 ? "2" : "1", maxlength: "60", placeholder: "項目（例：航空券）", "aria-label": `項目${i + 1}の名前`,
+        oninput: (e) => { it.n = e.target.value.replace(/\s*\n\s*/g, " ").trim(); e.target.rows = e.target.value.length > 14 ? 2 : 1; } }, it.n),
+      h("div", { class: "ied-row" },
+        h("input", { type: "number", class: "ied-amt", inputmode: "numeric", min: "0", step: "1000", value: it.a || "", placeholder: "0", "aria-label": `項目${i + 1}の金額（円）`, oninput: (e) => { it.a = Math.max(0, Math.round(Number(e.target.value) || 0)); totalEl.textContent = yen(sumItems(work)); } }),
+        h("span", { class: "dv-muted", text: "円" }),
+        h("button", { type: "button", class: "btn ghost danger", onclick: () => { work.splice(i, 1); render(); } }, "削除"))));
+    return sec("内訳を編集", null, ...rows,
+      h("button", { type: "button", class: "btn ghost dv-link", onclick: () => { work.push({ n: "", a: 0 }); render(); const ins = document.querySelectorAll(".ied-name"); ins[ins.length - 1]?.focus(); } }, "＋ 項目を追加"),
+      h("div", { class: "dv-total" }, h("span", { text: "合計（＝必要なお金）" }), totalEl),
+      h("div", { class: "dv-row2" },
+        h("button", { type: "button", class: "btn primary", onclick: finish }, "保存"),
+        h("button", { type: "button", class: "btn", onclick: () => { ui.items.delete(g.id); delete ui.drafts[g.id]; render(); } }, "やめる")));
   }
 
-  function stepsBlock(g) {
+  function stepsSection(g) {
     const steps = g.steps || [];
     const doneN = steps.filter((s) => s.d).length;
     const inp = h("input", { type: "text", maxlength: "120", placeholder: "次の一歩を追加", "aria-label": "ステップを追加" });
     const add = async () => { const t = inp.value.trim(); if (!t) return; await mutate(g.id, (x) => { x.steps = (x.steps || []).concat({ t, d: false }).slice(0, 50); }); };
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } });
-    return h("div", { class: "steps" },
-      h("div", null, h("span", { class: "section-label", text: "ステップ" }), steps.length ? h("span", { class: "steps-count", text: `${doneN}/${steps.length}` }) : null),
-      steps.map((s, i) => {
+    return sec("ステップ", steps.length ? h("span", { class: "num dv-muted", text: `${doneN} / ${steps.length}` }) : null,
+      steps.length ? h("ul", { class: "dv-steps" }, steps.map((s, i) => {
         const cid = `st-${g.id}-${i}`;
-        return h("div", { class: "step" + (s.d ? " done" : "") },
-          h("input", { type: "checkbox", id: cid, checked: s.d, onchange: (e) => { const on = e.target.checked; mutate(g.id, (x) => { x.steps[i].d = on; }); award(on ? 15 : -15, on ? Buddy.REACT.step() : null); } }),
+        return h("li", { class: s.d ? "done" : null },
+          h("input", { type: "checkbox", id: cid, checked: s.d, onchange: (e) => { const on = e.target.checked; mutate(g.id, (x) => { x.steps[i].d = on; }); award(on ? 15 : -15); } }),
           h("label", { for: cid, text: s.t }),
           g.done ? null : h("button", { type: "button", class: "btn ghost x", "aria-label": `「${s.t}」を削除`, onclick: () => mutate(g.id, (x) => { x.steps.splice(i, 1); }) }, "×"));
-      }),
-      g.done ? null : h("div", { class: "add-step" }, inp, h("button", { type: "button", class: "btn", onclick: add }, "追加")));
+      })) : h("p", { class: "dv-muted", text: "目標までの小さな一歩を書いておこう。" }),
+      g.done ? null : h("div", { class: "dv-add" }, inp, h("button", { type: "button", class: "btn", onclick: add }, "追加")));
   }
 
-  function card(g, now) {
+  function detailCard(g, now) {
     const st = status(g, now);
     const cd = cdParts(g, now);
-    const cdBox = g.done
-      ? h("div", { class: "cd" }, h("span", { class: "cap", text: "達成日" }), h("div", { class: "days", text: g.doneAt ? fmtShort(g.doneAt) : "達成" }), h("div", { class: "date", text: `期限 ${fmtDate(g.deadline)}` }), h("div", { class: "stamp", "aria-hidden": "true", text: "達成" }))
-      : h("div", { class: "cd" },
-          h("span", { class: "cap", text: cd.over ? "期限を過ぎて" : "残り" }),
-          h("div", { class: "days", "data-cd-days": g.id }, String(cd.d), h("small", { text: "日" })),
-          h("div", { class: "hms", "data-cd-hms": g.id, text: cd.hms }),
-          h("div", { class: "date", text: `期限 ${fmtDate(g.deadline)}` }));
-
+    const hero = h("section", { class: "dv-hero" },
+      h("div", { class: "chips" }, h("span", { class: "chip cat", text: CATS[g.cat] || "目標" }), h("span", { class: `chip st-${st.key}`, text: st.label })),
+      h("h2", { class: "dv-title", text: g.title }),
+      g.done
+        ? h("div", { class: "dv-count done" }, h("div", { class: "stamp", "aria-hidden": "true", text: "達成" }), h("span", { text: g.doneAt ? `${new Date(g.doneAt).toLocaleDateString("ja-JP")} に達成` : "達成" }))
+        : h("div", { class: "dv-count" },
+            h("span", { class: "dv-cap", text: cd.over ? "期限を過ぎて" : "残り" }),
+            h("b", { "data-cd-days": g.id, text: String(cd.d) }), h("span", { class: "dv-unit", text: "日" }),
+            h("span", { class: "dv-hms num", "data-cd-hms": g.id, text: cd.hms })),
+      h("div", { class: "dv-date", text: `期限 ${fmtDate(g.deadline)}` }));
     const confirming = ui.confirm === g.id;
-    const actions = h("div", { class: "actions" },
+    const actions = h("section", { class: "dv-actions" },
+      g.done
+        ? h("button", { type: "button", class: "btn block", onclick: () => { mutate(g.id, (x) => { x.done = false; x.doneAt = null; }); award(-100); } }, "進行中に戻す")
+        : h("button", { type: "button", class: "btn gold block big", onclick: () => { ui.pop = g.id; mutate(g.id, (x) => { x.done = true; x.doneAt = Date.now(); }); award(100); } }, "達成した！"),
       confirming
-        ? h("div", { class: "confirm" }, "この目標を削除しますか？元に戻せません。",
-            h("button", { type: "button", class: "btn danger solid", onclick: () => { ui.confirm = null; if (route.id === g.id) go(""); store.remove(g.id); } }, "削除する"),
-            h("button", { type: "button", class: "btn", onclick: () => { ui.confirm = null; render(); } }, "やめる"))
-        : [
-            g.done
-              ? h("button", { type: "button", class: "btn", onclick: () => { mutate(g.id, (x) => { x.done = false; x.doneAt = null; }); award(-100, null); } }, "進行中に戻す")
-              : h("button", { type: "button", class: "btn gold", onclick: () => { ui.pop = g.id; mutate(g.id, (x) => { x.done = true; x.doneAt = Date.now(); }); award(100, Buddy.REACT.done(g.title)); } }, "達成した！"),
-            h("button", { type: "button", class: "btn", onclick: () => openForm(g) }, "編集"),
-            h("span", { class: "spacer" }),
-            h("button", { type: "button", class: "btn ghost danger", onclick: () => { ui.confirm = g.id; render(); } }, "削除"),
-          ]);
-
-    const el = h("article", { class: `goal s-${st.key}` + (ui.pop === g.id && g.done ? " pop" : ""), "data-id": g.id },
-      cdBox,
-      h("div", { class: "body" },
-        h("div", { class: "head" },
-          h("h3", { text: g.title }),
-          h("div", { class: "chips" }, h("span", { class: "chip cat", text: CATS[g.cat] || "目標" }), h("span", { class: `chip st-${st.key}`, "data-st": g.id, text: st.label }))),
-        g.why ? h("p", { class: "why" }, h("b", { text: "なぜ" }), g.why) : null,
-        moneyBlock(g, now),
-        stepsBlock(g),
-        actions));
-    return el;
+        ? h("div", { class: "confirm" }, h("span", { text: "この目標を削除しますか？元に戻せません。" }),
+            h("div", { class: "dv-row2" },
+              h("button", { type: "button", class: "btn danger solid", onclick: () => { ui.confirm = null; go(""); store.remove(g.id); } }, "削除する"),
+              h("button", { type: "button", class: "btn", onclick: () => { ui.confirm = null; render(); } }, "やめる")))
+        : h("div", { class: "dv-row2" },
+            h("button", { type: "button", class: "btn", onclick: () => openForm(g) }, "目標を編集"),
+            h("button", { type: "button", class: "btn danger", onclick: () => { ui.confirm = g.id; render(); } }, "削除")));
+    return h("article", { class: `dv s-${st.key}` + (ui.pop === g.id && g.done ? " pop" : ""), "data-id": g.id },
+      hero,
+      g.why ? sec("なぜやる？", null, h("p", { class: "dv-why", text: g.why })) : null,
+      moneySection(g, now),
+      itemsSection(g),
+      stepsSection(g),
+      actions);
   }
 
   function compactCard(g, now) {
@@ -983,7 +1032,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     const g = route.id ? find(route.id) : null;
     $("listView").hidden = !!g; $("detailView").hidden = !g;
     if (g) {
-      $("detail").replaceChildren(card(g, now));
+      $("detail").replaceChildren(detailCard(g, now));
       ui.pop = null;
       return;
     }
@@ -996,7 +1045,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     window.scrollTo(0, scrollY);
     ui.pop = null;
     reminders();
-    cheerList = []; renderBuddy();
+    renderBuddy();
   }
 
   function tick() {
@@ -1008,7 +1057,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       if (dEl && dEl.firstChild && dEl.firstChild.nodeType === 3 && dEl.firstChild.data !== String(cd.d)) dEl.firstChild.data = String(cd.d);
       const hEl = document.querySelector(`[data-cd-hms="${g.id}"]`);
       if (hEl) hEl.textContent = cd.hms;
-      const el = document.querySelector(`.goal[data-id="${g.id}"], .gcard[data-id="${g.id}"]`);
+      const el = document.querySelector(`.dv[data-id="${g.id}"], .gcard[data-id="${g.id}"]`);
       const st = status(g, now);
       if (el && !el.classList.contains("s-" + st.key)) { render(); return; }
     }

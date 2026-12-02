@@ -1,5 +1,5 @@
 // オフラインで動かすためのキャッシュ。index.html などを変えたら VERSION を上げる。
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = "tsuyoku-" + VERSION;
 const CORE = ["./", "./index.html", "./estimate.js", "./buddy.js", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png"];
 
