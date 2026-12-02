@@ -218,10 +218,55 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .buddy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
 .buddy-art { width: 96px; height: 96px; border: 0; background: transparent; padding: 0; cursor: pointer; }
 .buddy-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.buddy-body { transform-box: fill-box; transform-origin: 50% 100%; animation: bob 2.6s ease-in-out infinite; }
-.buddy-art.jump .buddy-body { animation: jump .55s ease; }
-@keyframes bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.02, .98); } }
-@keyframes jump { 0% { transform: translateY(0) scale(1.06, .92); } 40% { transform: translateY(-14px) scale(.96, 1.05); } 75% { transform: translateY(0) scale(1.05, .95); } 100% { transform: translateY(0); } }
+/* 相棒の動き：待機（呼吸・まばたき・マフラー）と、タップで出す技 */
+.buddy-art svg * { transform-box: view-box; }
+.buddy-body { transform-origin: 60px 121px; animation: breathe 3.2s ease-in-out infinite; }
+.b-eyes { transform-origin: 60px 50px; animation: blink 5s infinite; }
+.b-tail { transform-origin: 84px 98px; animation: flutter 1.6s ease-in-out infinite; }
+.b-head { transform-origin: 60px 92px; }
+.b-sword { transform-origin: 26px 42px; }
+.b-glow { opacity: 0; }
+.b-spark { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+.b-spark:nth-of-type(2n) { animation-delay: 1.2s; }
+.fx { opacity: 0; pointer-events: none; }
+.fx-slash path { stroke-dasharray: 160; stroke-dashoffset: 160; }
+.fx-ring { transform-origin: 60px 56px; }
+.fx-howl { transform-origin: 60px 20px; }
+.fx-dust { transform-origin: 60px 118px; }
+@keyframes breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-1.5px) scale(1.012, .99); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes flutter { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+@keyframes twinkle { 0%, 100% { transform: scale(.6); opacity: .5; } 50% { transform: scale(1.15); opacity: 1; } }
+/* とびかかり */
+.act-pounce .buddy-body { animation: pounce .7s cubic-bezier(.3, .7, .3, 1); }
+.act-pounce .fx-dust { animation: dust .7s ease-out; }
+@keyframes pounce { 0% { transform: translateY(0) scale(1.08, .9); } 35% { transform: translateY(-22px) scale(.95, 1.06); } 70% { transform: translateY(0) scale(1.07, .93); } 100% { transform: none; } }
+@keyframes dust { 0%, 60% { opacity: 0; transform: scale(.4); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6, 1); } }
+/* 遠吠え */
+.act-howl .b-head { animation: howlHead 1.1s ease-in-out; }
+.act-howl .fx-howl { animation: howlWave 1.1s ease-out; }
+.act-howl .b-moon { animation: moonGlow 1.1s ease-out; }
+@keyframes howlHead { 0% { transform: none; } 25%, 75% { transform: rotate(-12deg) translateY(-3px); } 100% { transform: none; } }
+@keyframes howlWave { 0%, 20% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5) translateY(-6px); } }
+@keyframes moonGlow { 0%, 100% { filter: none; } 40% { filter: brightness(1.15) saturate(1.3); } }
+/* 居合斬り */
+.act-slash .buddy-body { animation: lunge .75s cubic-bezier(.2, .8, .2, 1); }
+.act-slash .b-sword { animation: draw .75s ease-out; }
+.act-slash .fx-slash { animation: fxShow .75s ease-out; }
+.act-slash .fx-slash path { animation: slashLine .75s cubic-bezier(.2, .8, .2, 1) forwards; }
+.act-slash .b-glow { animation: glow .75s ease-out; }
+@keyframes lunge { 0% { transform: none; } 20% { transform: translateX(-5px) scale(1.04, .96); } 45% { transform: translateX(7px) rotate(4deg); } 100% { transform: none; } }
+@keyframes draw { 0% { transform: none; } 25% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } 100% { transform: none; } }
+@keyframes fxShow { 0%, 25% { opacity: 0; } 35% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes slashLine { 0%, 25% { stroke-dashoffset: 160; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes glow { 0%, 100% { opacity: 0; } 30%, 60% { opacity: .9; } }
+/* 気合い */
+.act-aura .buddy-body { animation: shake .9s linear; }
+.act-aura .fx-ring { animation: ring .9s ease-out; }
+.act-aura .b-glow { animation: glow .9s ease-out; }
+@keyframes shake { 0%, 100% { transform: none; } 10%, 30%, 50%, 70% { transform: translateX(-1.5px); } 20%, 40%, 60%, 80% { transform: translateX(1.5px); } }
+@keyframes ring { 0% { opacity: 0; transform: scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.45); } }
+.buddy-move { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; min-height: 1.2em; }
 .buddy-info { display: grid; gap: 6px; min-width: 0; }
 .buddy-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .buddy-name strong { font-size: 16px; }
@@ -361,7 +406,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .goal .items-ed input { background: var(--sunken); }
 .tip { background: var(--accent-soft); color: var(--ink); border-radius: var(--r); padding: 12px 16px; font-size: 14px; }
 .tip b { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .dv.pop .dv-hero, .goal.pop, .buddy-body, .buddy-art.jump .buddy-body, .toast { animation: none; } .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dv.pop .dv-hero, .goal.pop, .toast, .buddy-art svg *, .buddy-art[class*="act-"] svg * { animation: none !important; } .fx { opacity: 0 !important; } .bar i { transition: none; } }
 </style>
 
 </head>
@@ -563,15 +608,29 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     toastTimer = setTimeout(() => host.replaceChildren(), 4500);
     el.addEventListener("click", () => host.replaceChildren());
   }
+  // タップ：技を1つ出して、次の格言に変える（同じ技が続かないように順番に）
+  let moveIdx = 0, moveTimer = null;
+  function playMove() {
+    const info = Buddy.levelInfo(buddy.xp);
+    const list = Buddy.moves(info.stage.key);
+    const m = list[moveIdx % list.length]; moveIdx++;
+    quoteIdx = (quoteIdx + 1) % quotes.length;
+    const q = quotes[quoteIdx];
+    const box = $("buddy");
+    box.querySelector("blockquote").textContent = q.t;
+    box.querySelector("figcaption").textContent = "— " + q.who;
+    const art = box.querySelector(".buddy-art");
+    art.className = "buddy-art"; void art.offsetWidth; art.classList.add("act-" + m.id);
+    $("buddyMove").textContent = m.label + "！";
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => { art.classList.remove("act-" + m.id); $("buddyMove").textContent = ""; }, 1300);
+  }
   function renderBuddy() {
     const box = $("buddy");
     if (!box) return;
     const info = Buddy.levelInfo(buddy.xp);
     const q = quotes[quoteIdx % quotes.length];
-    const art = h("button", { type: "button", class: "buddy-art", "aria-label": "次の言葉を聞く", onclick: () => {
-      quoteIdx = (quoteIdx + 1) % quotes.length; renderBuddy();
-      const a = $("buddy").querySelector(".buddy-art"); if (a) { a.classList.add("jump"); setTimeout(() => a.classList.remove("jump"), 600); }
-    } });
+    const art = h("button", { type: "button", class: "buddy-art", "aria-label": `${buddy.name}をタップして技を出す`, onclick: () => playMove() });
     art.innerHTML = Buddy.svg(info.stage.key);
     let nameRow;
     if (editingName) {
@@ -590,6 +649,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       h("div", { class: "buddy-xp" },
         h("div", { class: "bar", role: "progressbar", "aria-label": "次のレベルまで", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(info.pct)) }, h("i", { style: `width:${info.pct}%` })),
         h("span", { class: "num", text: `次のLvまで ${info.to - info.xp}` })),
+      h("div", { class: "buddy-move", id: "buddyMove", "aria-live": "polite" }),
       h("figure", { class: "bubble", "aria-live": "polite" }, h("blockquote", { text: q.t }), h("figcaption", { text: "— " + q.who }))));
   }
 
