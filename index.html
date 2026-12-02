@@ -266,11 +266,69 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .act-aura .b-glow { animation: glow .9s ease-out; }
 @keyframes shake { 0%, 100% { transform: none; } 10%, 30%, 50%, 70% { transform: translateX(-1.5px); } 20%, 40%, 60%, 80% { transform: translateX(1.5px); } }
 @keyframes ring { 0% { opacity: 0; transform: scale(.7); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.45); } }
+/* レベルアップ・変身演出（テーマに関係なく暗い画面で見せる） */
+.lvup { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(6, 8, 14, .95); color: #F4F1E8;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: lvFade .3s ease; text-align: center; }
+.lvup-inner { display: grid; gap: 14px; justify-items: center; width: min(100%, 360px); }
+.lv-stage { position: relative; width: min(68vw, 260px); aspect-ratio: 1; max-width: 100%; }
+.lv-stage > * { position: absolute; inset: 0; }
+.lv-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lv-rays { inset: -30%; border-radius: 50%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 107, .5) 0deg 6deg, transparent 6deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); }
+.lv-flash { inset: 10%; border-radius: 50%; background: #fff; opacity: 0; transform: scale(0); }
+.lv-new { opacity: 0; }
+.lv-spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #FFD66B; opacity: 0; inset: auto; }
+.lv-text { display: grid; gap: 6px; opacity: 0; }
+.lv-text .lv-num { font-family: var(--font-display); font-size: 44px; line-height: 1; color: #FFD66B; letter-spacing: .04em; }
+.lv-text .lv-head { font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #C9D3E6; }
+.lv-text .lv-msg { font-size: 18px; font-weight: 700; }
+.lv-text .lv-sub { font-size: 14px; color: #FFD66B; }
+.lvup .btn { min-width: 160px; background: #FFD66B; color: #14161C; border-color: #FFD66B; font-weight: 700; opacity: 0; }
+/* 変身あり（段階が変わる） */
+.lvup.evolve .lv-old { animation: lvCharge 1.5s ease-in forwards; }
+.lvup.evolve .lv-flash { animation: lvFlash .7s ease-out 1.35s forwards; }
+.lvup.evolve .lv-new { animation: lvReveal 1s cubic-bezier(.2, .8, .2, 1) 1.5s forwards; }
+.lvup.evolve .lv-rays { animation: lvRays 1s ease-out 1.5s forwards, lvSpin 14s linear 1.5s infinite; }
+.lvup.evolve .lv-spark { animation: lvSpark 1.1s ease-out 1.5s forwards; }
+.lvup.evolve .lv-text { animation: lvUp .5s ease-out 2.2s forwards; }
+.lvup.evolve .btn { animation: lvUp .4s ease-out 2.6s forwards; }
+/* レベルだけ上がる */
+.lvup.simple .lv-old { display: none; }
+.lvup.simple .lv-new { animation: lvPop .7s cubic-bezier(.2, .8, .2, 1) .1s forwards; }
+.lvup.simple .lv-rays { animation: lvRays .6s ease-out .2s forwards, lvSpin 14s linear .2s infinite; }
+.lvup.simple .lv-spark { animation: lvSpark 1s ease-out .25s forwards; }
+.lvup.simple .lv-text { animation: lvUp .4s ease-out .6s forwards; }
+.lvup.simple .btn { animation: lvUp .4s ease-out .9s forwards; }
+@keyframes lvFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lvCharge {
+  0% { transform: none; filter: none; }
+  15%, 35%, 55%, 75% { transform: translateX(-3px); }
+  25%, 45%, 65%, 85% { transform: translateX(3px); }
+  60% { filter: brightness(1.8) drop-shadow(0 0 12px #FFD66B); }
+  90% { filter: brightness(0) invert(1) drop-shadow(0 0 18px #fff); transform: scale(1.06); opacity: 1; }
+  100% { filter: brightness(0) invert(1); transform: scale(1.1); opacity: 0; } }
+@keyframes lvFlash { 0% { opacity: 1; transform: scale(.2); } 40% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes lvReveal {
+  0% { opacity: 1; transform: scale(.8); filter: brightness(0) invert(1) drop-shadow(0 0 20px #fff); }
+  45% { transform: scale(1.1); filter: brightness(1.4) drop-shadow(0 0 16px #FFD66B); }
+  100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 214, 107, .55)); } }
+@keyframes lvPop { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 10px rgba(255, 214, 107, .55)); } }
+@keyframes lvRays { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lvSpin { to { rotate: 360deg; } }
+@keyframes lvSpark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.2); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
+@keyframes lvUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lvup, .lvup * { animation: none !important; }
+  .lvup .lv-old, .lvup .lv-flash, .lvup .lv-spark { display: none; }
+  .lvup .lv-new, .lvup .lv-text, .lvup .btn, .lvup .lv-rays { opacity: 1; }
+}
 .buddy-move { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: .06em; min-height: 1.2em; }
 .buddy-info { display: grid; gap: 6px; min-width: 0; }
 .buddy-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .buddy-name strong { font-size: 16px; }
-.buddy-name .lv { font-family: var(--font-num); font-weight: 700; font-size: 13px; color: var(--accent); }
+.buddy-name .lv { font-family: var(--font-num); font-weight: 700; font-size: 13px; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 1px 8px; cursor: pointer; }
 .buddy-name .stage { font-size: 12px; color: var(--muted); }
 .buddy-name .btn { padding: 0 4px; font-size: 12px; }
 .buddy-name input { font-size: 16px; width: 9em; max-width: 100%; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
@@ -582,11 +640,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   function saveBuddy() { try { localStorage.setItem(BUDDY_KEY, JSON.stringify(buddy)); } catch (e) {} }
   // XPを足す（マイナスもあり）。レベルが上がったときだけ知らせる。
   function award(points) {
-    const before = Buddy.levelInfo(buddy.xp).lv;
+    const before = Buddy.levelInfo(buddy.xp);
     buddy.xp = Math.max(0, Math.round(buddy.xp + points));
     saveBuddy();
     const info = Buddy.levelInfo(buddy.xp);
-    if (info.lv > before) toast(`レベル${info.lv}に上がった！${info.lv === info.stage.min ? `「${info.stage.label}」に成長した。` : ""}`);
+    if (info.lv > before.lv) showLevelUp(before, info);
     renderBuddy();
   }
   function dailyVisit() {
@@ -597,6 +655,39 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     saveBuddy();
     return true;
   }
+  // レベルアップ演出。段階が変わるときは「変身」、同じ段階ならレベルアップだけ。
+  function showLevelUp(before, after) {
+    const evolve = after.stage.key !== before.stage.key;
+    const known = new Set(Buddy.moves(before.stage.key).map((m) => m.id));
+    const learned = Buddy.moves(after.stage.key).filter((m) => !known.has(m.id));
+    const stage = h("div", { class: "lv-stage", "aria-hidden": "true" },
+      h("div", { class: "lv-rays" }), h("div", { class: "lv-old" }), h("div", { class: "lv-flash" }), h("div", { class: "lv-new" }));
+    stage.querySelector(".lv-old").innerHTML = Buddy.svg(before.stage.key);
+    stage.querySelector(".lv-new").innerHTML = Buddy.svg(after.stage.key);
+    for (let i = 0; i < 14; i++) {
+      const sp = h("span", { class: "lv-spark" });
+      sp.style.setProperty("--a", `${(360 / 14) * i + Math.random() * 12}deg`);
+      sp.style.setProperty("--d", `${110 + Math.random() * 60}px`);
+      stage.append(sp);
+    }
+    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const btn = h("button", { type: "button", class: "btn", onclick: close }, "OK");
+    const ov = h("div", { class: "lvup " + (evolve ? "evolve" : "simple"), role: "dialog", "aria-modal": "true", "aria-label": "レベルアップ" },
+      h("div", { class: "lvup-inner" },
+        stage,
+        h("div", { class: "lv-text" },
+          h("div", { class: "lv-head", text: evolve ? "EVOLUTION" : "LEVEL UP" }),
+          h("div", { class: "lv-num", text: `Lv.${after.lv}` }),
+          h("div", { class: "lv-msg", text: evolve ? `${buddy.name}は「${after.stage.label}」に変身した！` : `${buddy.name}のレベルが上がった！` }),
+          learned.length ? h("div", { class: "lv-sub", text: `新しい技「${learned.map((m) => m.label).join("」「")}」を覚えた！` }) : null),
+        btn));
+    document.querySelectorAll(".lvup").forEach((x) => x.remove());
+    document.body.append(ov);
+    document.addEventListener("keydown", onKey);
+    setTimeout(() => btn.focus({ preventScroll: true }), evolve ? 2700 : 1000);
+  }
+
   let toastTimer = null;
   function toast(text) {
     const info = Buddy.levelInfo(buddy.xp);
@@ -641,7 +732,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       setTimeout(() => inp.focus(), 0);
     } else {
       nameRow = h("div", { class: "buddy-name" },
-        h("strong", { text: buddy.name }), h("span", { class: "lv", text: `Lv.${info.lv}` }), h("span", { class: "stage", text: info.stage.label }),
+        h("strong", { text: buddy.name }),
+        h("button", { type: "button", class: "lv", "aria-label": "変身を見返す", onclick: () => {
+          // いまの段階になったときの変身をもう一度見る（最初の段階ならレベルアップ演出）
+          const prevStage = Buddy.STAGES[Math.max(0, info.stage.key - 1)];
+          const prev = info.stage.key > 0 ? Buddy.levelInfo(25 * (prevStage.min - 1) * prevStage.min) : Buddy.levelInfo(0);
+          showLevelUp(info.stage.key > 0 ? prev : { ...info, lv: info.lv - 1 }, info);
+        } }, `Lv.${info.lv}`), h("span", { class: "stage", text: info.stage.label }),
         h("button", { type: "button", class: "btn ghost", onclick: () => { editingName = true; renderBuddy(); } }, "名前を変える"));
     }
     box.replaceChildren(art, h("div", { class: "buddy-info" },
